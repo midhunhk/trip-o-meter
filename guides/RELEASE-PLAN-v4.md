@@ -224,7 +224,7 @@ schema, before any release.
 | **D4** | Must members be contacts? | **No.** Members are rows with a name; "pick from contacts" is a convenience that fills the name and photo. Lets the app drop `READ_CONTACTS` (P3). |
 | **D5** | How to store money | **Long minor units** per trip currency; format with `NumberFormat` for display. |
 | **D6** | Stay on lib-aeapps? | **Yes, on 6.0**, for contacts-api, `ui` views and preferences. Trip O Meter is the last Java app holding 5.x alive (lib D14); moving it lets 5.x be retired. If the contacts picker becomes the only use, re-evaluate. |
-| **D7** | Release order | Ship the bug fixes B1–B3 as a **3.1.4** patch from `master` first? Only if 4.0 is more than a couple of months away — the fixes are small and affect live users' data. |
+| **D7** | Release order | **Decided 2026-11-26: no 3.1.4.** The B1–B3 fixes ship with 4.0; 3.x gets no more releases. |
 
 ---
 
@@ -250,7 +250,7 @@ and no errors (most: `RtlHardcoded` 38, `IconLocation` 18, `UnusedResources` 16;
 - [x] Characterization tests for split calculation (`ExpenseManagerTest`) and the database
       (`TripExpensesDatabaseTest`, real SQLite through Robolectric); fuel calculation is covered
       by the existing `FuelCalcManagerTest`
-- [ ] *(optional, D7)* cut 3.1.4 from these fixes
+- [x] ~~cut 3.1.4 from these fixes~~ — not doing it (D7): the fixes ship in 4.0
 
 Notes from Phase 1:
 - Jetifier was turned off here instead of in Phase 2: it cannot read a Java 25 jar that
