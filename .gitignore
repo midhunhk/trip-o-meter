@@ -14,13 +14,13 @@ gen/
 out/
 app/release
 
-# Gradle files
+# Gradle files (the wrapper in gradle/wrapper, gradlew and gradlew.bat are committed)
 .gradle/
-gradle/
 build/
+.kotlin/
+
+# Android Studio
 .idea/
-gradlew
-gradlew.bat
 
 # Local configuration file (sdk path, etc)
 local.properties
@@ -39,7 +39,6 @@ captures/
 
 # Intellij
 *.iml
-.idea/workspace.xml
 
 
 # Keystore files
