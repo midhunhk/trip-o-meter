@@ -1,6 +1,6 @@
 # Trip O Meter 4.0 — Analysis and Modernization Plan
 
-Status: **Phases 0–2 done on `feather-mountain`** · Written 2026-11-26 · Baseline: `master` at `e5f7b3d` (3.1.3)
+Status: **Phases 0–3 done on `feather-mountain`** · Written 2026-11-26 · Baseline: `master` at `e5f7b3d` (3.1.3)
 
 This page records what the 9-year-old codebase looks like today, what is wrong with it, and what
 should change for 4.0 (codename **Feather Mountain**). 4.0 is allowed to break everything that is
@@ -285,17 +285,41 @@ Notes from Phase 2:
   `menu_main.xml` (it already was in 3.1.3), which fits B10.
 - Lint now reports `GestureBackNavigation` on `MainActivity.onBackPressed` (P2, baselined).
 
-### Phase 3 — Kotlin and architecture (A)
-- [ ] `domain/` calculators in Kotlin with unit tests (fuel, split with remainder, settlement)
-- [ ] Convert models to Kotlin data classes with `Long` ids and `Long` money
-- [ ] Repository + ViewModels + coroutines; no DB or contacts work on the main thread (B7)
-- [ ] Replace `setTargetFragment` / `startActivityForResult` / observer-in-field with Activity Result API and ViewModel state (B6)
+### Phase 3 — Kotlin and architecture (A) — done
+- [x] `domain/` calculators in Kotlin with unit tests: `Money` (Long minor units),
+      `FuelCalculator`, `SplitCalculator` (remainder to the first members, payer credited),
+      `SettlementCalculator` (largest debt to largest credit, at most n − 1 transfers)
+- [x] Models are Kotlin data classes with `Long` ids and `Long` money; the version 1 database is
+      unchanged and amounts are converted where they are read and written
+- [x] `TripRepository` + ViewModels + coroutines; database opened lazily and every query run on
+      `Dispatchers.IO`; contacts read once, on first use (B7)
+- [x] Tabs and dialogs share their parent screen's ViewModel; Activity Result API for the contact
+      picker and the permission (B6)
+- [x] ktlint 1.8.0 (`android_studio` style) in the build and in CI (moved here from Phase 2)
+
+Notes from Phase 3:
+- Balances are worked out from the expense rows on every load, so expenses saved by 3.x show
+  correct balances already (B2). `expense_share` is no longer written or read; Phase 4 drops it.
+- `ExpenseContactApiGatewayImpl` is gone (planned for Phase 4): `LibContactsSource` uses the
+  lib-aeapps gateway directly.
+- Removed the template Settings screen (B10) and the unused profile picker with their resources.
+- Also fixed: "View source" on About opened a URL without a scheme; B5 (the last tab is now
+  saved by name, since resource ids change between builds); switching tabs now closes an open
+  trip; the toolbar title survives recreation.
+- R8 found a crash the debug build did not: `RecyclerView` resolves a short
+  `app:layoutManager` class name through `RecyclerView.class.getPackage()`, which is null once R8
+  moves the class out of its package. The layouts no longer set it (the code does).
+- Resource shrinking is on: release APK 2.87 MB → 1.53 MB. Lint baseline 120 → 92 issues.
+- 41 unit tests. The instrumented `FuelCalcTest` never started an activity; it does now (it has
+  not been run: CI has no emulator).
+- Checked on an API 33 emulator with the R8 release build, upgrading over 3.x data, including
+  rotation and real process death (`am kill`) with the add expense dialog open.
 
 ### Phase 4 — Room and lib-aeapps 6.0 (A)
 - [ ] Room schema v2 (section 4) with exported schema JSON
 - [ ] `Migration(1, 2)` + instrumented migration test from a v1 fixture
 - [ ] Members table; contacts optional (D4, B8); remove `READ_CONTACTS` if the picker suffices (P3)
-- [ ] Move to lib-aeapps 6.0; delete `ExpenseContactApiGatewayImpl`
+- [ ] Move to lib-aeapps 6.0 (`ExpenseContactApiGatewayImpl` already went in Phase 3)
 
 ### Phase 5 — UI (A/B)
 - [ ] Material 3 theme, dynamic color, dark theme

@@ -5,6 +5,13 @@
 * [FIXED] Deleting a trip left its expenses behind and could delete an expense from another trip
 * [FIXED] The person who paid an expense was not credited unless they were also one of its members
 * [FIXED] App crash when entering "." as a distance, price, mileage or expense amount
+* [FIXED] Balances of expenses saved by earlier versions, where the payer was not a member
+* [FIXED] Crashes and lost input after rotating the screen or when Android closed the app in the background
+* [FIXED] "View source" on the About screen did not open the project page
+* [IMPROVED] Contacts and trips are read in the background, so screens no longer freeze
+* [IMPROVED] Amounts are exact to the cent; uneven splits add up to the total
+* [IMPROVED] Rewritten in Kotlin
+* [REMOVED] The unused Settings screen
 
 ## Version 3.1 (El Dorado)
 **Trip O Meter 3.1.3 [Jul 2025]**
