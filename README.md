@@ -38,7 +38,7 @@ The previous branch, ***El Dorado***, shipped as versions 3.1.0 and 3.1.3 and is
 See more - [Codenames](https://github.com/midhunhk/trip-o-meter/wiki/Codenames)
 
 ## Installation
-Clone this repo and import the project as an existing Android project in Android Studio. This is a gradle based Android project that supports API 21 and up (Lollipop). Version 4.0 will require API 26 (Oreo) and up.
+Clone this repo and import the project as an existing Android project in Android Studio. This is a gradle based Android project that supports API 26 (Oreo) and up. Building needs JDK 21 (Android Studio's bundled JDK works).
 
 ### Source Code
 Clone this repo and checkout the latest development branch for bleeding edge features.

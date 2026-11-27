@@ -7,7 +7,7 @@
 version: 2
 
 updates:
-  # Dependencies and plugins in build.gradle and app/build.gradle
+  # Libraries and plugins in gradle/libs.versions.toml
   - package-ecosystem: gradle
     directory: "/"
     target-branch: feather-mountain
@@ -22,6 +22,7 @@ updates:
       build-plugins:
         patterns:
           - "com.android.tools.build:*"
+          - "com.android.application"
           - "org.jetbrains.kotlin*"
         update-types: [minor, patch]
       androidx:
@@ -29,12 +30,16 @@ updates:
           - "androidx.*"
           - "com.google.android.material:*"
         update-types: [minor, patch]
+      lib-aeapps:
+        patterns:
+          - "com.github.midhunhk.lib-aeapps:*"
       test:
         patterns:
           - "junit:*"
           - "org.junit*"
           - "org.mockito*"
           - "org.hamcrest*"
+          - "org.robolectric*"
         update-types: [minor, patch]
 
   # Actions in .github/workflows, pinned to commit SHAs; Dependabot updates the SHA and the

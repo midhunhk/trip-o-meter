@@ -24,7 +24,8 @@ jobs:
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
-          java-version: 17
+          # Must match javaToolchain in gradle/libs.versions.toml
+          java-version: 21
 
       # Also validates gradle-wrapper.jar against the checksums Gradle publishes
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
@@ -32,7 +33,7 @@ jobs:
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --continue
 
-      # Lint does not fail the build yet (abortOnError false); a baseline comes in Phase 2
+      # Fails on any lint warning not recorded in app/lint-baseline.xml
       - name: Lint
         run: ./gradlew lintDebug --continue
 
