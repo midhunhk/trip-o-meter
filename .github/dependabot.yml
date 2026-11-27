@@ -1,0 +1,53 @@
+# Automated dependency updates.
+#
+# Dependabot reads this file from the default branch (master) only, so it takes effect once it is
+# merged there. Update pull requests target the current development branch: change target-branch
+# when a new codename branch starts.
+
+version: 2
+
+updates:
+  # Dependencies and plugins in build.gradle and app/build.gradle
+  - package-ecosystem: gradle
+    directory: "/"
+    target-branch: feather-mountain
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "deps"
+    # Minor and patch updates arrive as one pull request per group; a major update gets its own
+    groups:
+      build-plugins:
+        patterns:
+          - "com.android.tools.build:*"
+          - "org.jetbrains.kotlin*"
+        update-types: [minor, patch]
+      androidx:
+        patterns:
+          - "androidx.*"
+          - "com.google.android.material:*"
+        update-types: [minor, patch]
+      test:
+        patterns:
+          - "junit:*"
+          - "org.junit*"
+          - "org.mockito*"
+          - "org.hamcrest*"
+        update-types: [minor, patch]
+
+  # Actions in .github/workflows, pinned to commit SHAs; Dependabot updates the SHA and the
+  # version comment together
+  - package-ecosystem: github-actions
+    directory: "/"
+    target-branch: feather-mountain
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
