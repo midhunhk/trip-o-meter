@@ -2,7 +2,7 @@ _*This project is not in active development or support*_
 
 # Trip-O-Meter
 [![Release](https://img.shields.io/github/release/midhunhk/trip-o-meter.svg)](https://github.com/midhunhk/trip-o-meter/releases) 
-[![GitHub commits](https://img.shields.io/github/commits-since/midhunhk/trip-o-meter/v3.0.0.svg)](https://github.com/midhunhk/trip-o-meter) 
+[![GitHub commits](https://img.shields.io/github/commits-since/midhunhk/trip-o-meter/v3.1.3.svg)](https://github.com/midhunhk/trip-o-meter) 
 [![Issues](https://img.shields.io/github/issues/midhunhk/trip-o-meter.svg)](https://github.com/midhunhk/trip-o-meter/issues)  
 
 <img alt="Trip O Meter" src="/resources/promotional/feature_graphic_v2.png" width="820"/>
@@ -26,14 +26,15 @@ The codenames for development branches are names of Lost or Mythical cities from
 
 The current development branch name is :
 
-***El Dorado*** is a legendary city or place believed to be overflowing with gold and riches. According to these stories, 
-El Dorado was a city or kingdom located somewhere in the unexplored regions of South America, often associated with 
-present-day Colombia or Venezuela.
+***Feather Mountain*** is the development branch for version 4.0, a modernization of the app
+(Kotlin, Room, Material 3). See the plan in [guides/RELEASE-PLAN-v4.md](guides/RELEASE-PLAN-v4.md).
+
+The previous branch, ***El Dorado***, shipped as versions 3.1.0 and 3.1.3 and is fully merged into `master`.
 
 See more - [Codenames](https://github.com/midhunhk/trip-o-meter/wiki/Codenames)
 
 ## Installation
-Clone this repo and import the project as an existing Android project in Android Studio. This is a gradle based Android project that supports API 16 and up (Jelly Bean).
+Clone this repo and import the project as an existing Android project in Android Studio. This is a gradle based Android project that supports API 21 and up (Lollipop). Version 4.0 will require API 26 (Oreo) and up.
 
 ### Source Code
 Clone this repo and checkout the latest development branch for bleeding edge features.

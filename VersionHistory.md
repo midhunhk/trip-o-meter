@@ -1,4 +1,20 @@
 ## Trip 'O Meter Version History
+## Version 4.0 (Feather Mountain)
+**Trip O Meter 4.0.0 [Unreleased]**
+* In development; see [guides/RELEASE-PLAN-v4.md](guides/RELEASE-PLAN-v4.md)
+
+## Version 3.1 (El Dorado)
+**Trip O Meter 3.1.3 [Jul 2025]**
+* [IMPROVED] Target API 36
+* [IMPROVED] Use lib-aeapps v5.0.0-beta.03
+* [ADDED] Unit tests for fuel calculation and contacts
+* [IMPROVED] Removed obsolete code
+
+**Trip O Meter 3.1.0 [Jun 2024]**
+* [IMPROVED] Target API 34
+* [IMPROVED] Use lib-aeapps v5.0.0-alpha.20
+* [IMPROVED] Updated AndroidX and Material libraries
+
 ## Version 3.0 (Dvaraka)
 **Trip O Meter 3.0.0 [Aug 2023]**
 * [IMPROVED] Hero image
