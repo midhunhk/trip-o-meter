@@ -39,6 +39,7 @@ import com.ae.apps.tripmeter.R;
 import com.ae.apps.tripmeter.models.Trip;
 import com.ae.apps.tripmeter.models.TripExpense;
 import com.ae.apps.tripmeter.utils.AppConstants;
+import com.ae.apps.tripmeter.utils.NumberInputs;
 import com.ae.apps.tripmeter.views.adapters.ContactSpinnerAdapter;
 
 import java.util.Objects;
@@ -147,6 +148,10 @@ public class AddExpenseDialogFragment extends DialogFragment {
         if (TextUtils.isEmpty(mTxtExpenseAmount.getText())) {
             throw new ExpenseValidationException("Please Enter expense amount");
         }
+        Float amount = NumberInputs.parseDecimal(mTxtExpenseAmount.getText());
+        if (null == amount || amount <= 0) {
+            throw new ExpenseValidationException("Please enter a valid expense amount");
+        }
 
         // Get selected expense members
         CheckBox checkbox;
@@ -171,7 +176,7 @@ public class AddExpenseDialogFragment extends DialogFragment {
         tripExpense.setTripId(trip.getId());
         tripExpense.setMemberIds(selectedMemberIds.toString());
 
-        tripExpense.setAmount(Float.parseFloat(mTxtExpenseAmount.getText().toString()));
+        tripExpense.setAmount(amount);
         tripExpense.setPaidById(expenseContributor.getId());
         tripExpense.setCategory(mTxtExpenseCategory.getText().toString());
         tripExpense.setNote(mTxtExpenseNote.getText().toString());

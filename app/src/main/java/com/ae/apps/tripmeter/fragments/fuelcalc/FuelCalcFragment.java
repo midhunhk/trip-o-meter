@@ -42,6 +42,7 @@ import com.ae.apps.tripmeter.R;
 import com.ae.apps.tripmeter.managers.FuelCalcManager;
 import com.ae.apps.tripmeter.models.FuelCalcResult;
 import com.ae.apps.tripmeter.utils.AppConstants;
+import com.ae.apps.tripmeter.utils.NumberInputs;
 
 /**
  * A placeholder fragment containing a simple view.
@@ -143,9 +144,13 @@ public class FuelCalcFragment extends Fragment {
                 && !TextUtils.isEmpty(txtMileage.getText().toString())){
 
             // Process data and make the calculations
-            float tripDistance = Float.parseFloat(txtTripDistance.getText().toString());
-            float fuelPrice = Float.parseFloat(txtFuelPrice.getText().toString());
-            float mileage = Float.parseFloat(txtMileage.getText().toString());
+            Float tripDistance = NumberInputs.parseDecimal(txtTripDistance.getText());
+            Float fuelPrice = NumberInputs.parseDecimal(txtFuelPrice.getText());
+            Float mileage = NumberInputs.parseDecimal(txtMileage.getText());
+            if (null == tripDistance || null == fuelPrice || null == mileage) {
+                Toast.makeText(mContext, R.string.str_error_invalid_number, Toast.LENGTH_LONG).show();
+                return;
+            }
 
             // Calculate the fuel and price needed
             FuelCalcResult calcResult = fuelCalcManager.calculateFuelAndPrice(tripDistance, fuelPrice, mileage);
