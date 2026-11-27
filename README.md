@@ -26,7 +26,11 @@ The codenames for development branches are names of Lost or Mythical cities from
 
 The current development branch name is :
 
-***Feather Mountain*** is the development branch for version 4.0, a modernization of the app
+***Feather Mountain*** (羽山, Yǔshān) is a mountain in Chinese mythology tied to the story of the Great Flood.
+Gun, who tried and failed to hold back the flood waters, is said to have been exiled there by Emperor Shun,
+or in other tellings executed on its outskirts.
+
+Feather Mountain is the development branch for version 4.0, a modernization of the app
 (Kotlin, Room, Material 3). See the plan in [guides/RELEASE-PLAN-v4.md](guides/RELEASE-PLAN-v4.md).
 
 The previous branch, ***El Dorado***, shipped as versions 3.1.0 and 3.1.3 and is fully merged into `master`.
