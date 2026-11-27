@@ -11,14 +11,21 @@ javaToolchain = "21"
 jvmTarget = "17"
 
 agp = "9.5.3"
+kotlin = "2.4.21"
+ktlint-gradle = "14.2.0"
+# ktlint itself (the rules engine run by the ktlint Gradle plugin)
+ktlint = "1.8.0"
 
 lib-aeapps = "v5.1.0"
 
+androidx-activity = "1.13.0"
 androidx-appcompat = "1.8.0"
 androidx-cardview = "1.0.0"
 androidx-fragment = "1.9.1"
+androidx-lifecycle = "2.11.1"
 androidx-recyclerview = "1.4.0"
 material = "1.14.0"
+kotlinx-coroutines = "1.11.0"
 
 junit = "4.13.2"
 mockito = "5.25.0"
@@ -33,11 +40,16 @@ aeapps-contacts-api = { module = "com.github.midhunhk.lib-aeapps:contacts-api", 
 aeapps-database-helpers = { module = "com.github.midhunhk.lib-aeapps:database-helpers", version.ref = "lib-aeapps" }
 aeapps-utilities = { module = "com.github.midhunhk.lib-aeapps:utilities", version.ref = "lib-aeapps" }
 
+androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "androidx-activity" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
 androidx-cardview = { module = "androidx.cardview:cardview", version.ref = "androidx-cardview" }
-androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "androidx-fragment" }
+androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "androidx-fragment" }
+androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidx-lifecycle" }
+androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx-lifecycle" }
 androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "androidx-recyclerview" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 
 junit = { module = "junit:junit", version.ref = "junit" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
@@ -48,3 +60,6 @@ hamcrest = { module = "org.hamcrest:hamcrest", version.ref = "hamcrest" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+# AGP 9 compiles Kotlin itself; declaring the Kotlin plugin (apply false) picks the Kotlin version
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }

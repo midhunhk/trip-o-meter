@@ -1,0 +1,9 @@
+# Formatting rules for Kotlin, checked by ktlint (./gradlew ktlintCheck, fix with ./gradlew ktlintFormat)
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+
+[*.{kt,kts}]
+ktlint_code_style = android_studio
