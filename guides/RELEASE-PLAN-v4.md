@@ -1,6 +1,6 @@
 # Trip O Meter 4.0 — Analysis and Modernization Plan
 
-Status: **Phases 0–1 done on `feather-mountain`** · Written 2026-11-26 · Baseline: `master` at `e5f7b3d` (3.1.3)
+Status: **Phases 0–2 done on `feather-mountain`** · Written 2026-11-26 · Baseline: `master` at `e5f7b3d` (3.1.3)
 
 This page records what the 9-year-old codebase looks like today, what is wrong with it, and what
 should change for 4.0 (codename **Feather Mountain**). 4.0 is allowed to break everything that is
@@ -261,12 +261,29 @@ Notes from Phase 1:
   migration recomputes them from the expense rows.
 - 27 unit tests (was 15).
 
-### Phase 2 — Modern build (A)
-- [ ] Kotlin DSL, `gradle/libs.versions.toml`, `plugins {}` block; drop `buildscript`/`allprojects`
-- [ ] AGP 9.x, current Gradle, Java 17 toolchain, Kotlin plugin
-- [ ] minSdk 26 (D3); drop Jetifier, legacy-support, cardview, vectordrawable, mixed hamcrest
-- [ ] lib-aeapps 5.1.0 per-module artifacts instead of the `aeapps` beta umbrella
-- [ ] Lint baseline + `abortOnError true`; ktlint; `proguard-android-optimize.txt`
+### Phase 2 — Modern build (A) — done
+- [x] Kotlin DSL, `gradle/libs.versions.toml`, `plugins {}` block; drop `buildscript`/`allprojects`
+- [x] AGP 9.5.3, Gradle 9.9.2 (wrapper pins the distribution SHA-256), Java 21 toolchain with
+      bytecode 17; Robolectric SDK pin removed; CI on JDK 21
+- [x] minSdk 26 (D3), compileSdk 37 (targetSdk stays 36); dropped legacy-support,
+      vectordrawable, mixed hamcrest (Jetifier went in Phase 1)
+- [x] lib-aeapps 5.1.0 per-module artifacts (`core`, `contacts-api`, `database-helpers`,
+      `utilities`) instead of the `aeapps` beta umbrella
+- [x] Lint baseline (`app/lint-baseline.xml`, 120 issues) + warnings as errors;
+      `proguard-android-optimize.txt`
+- [ ] ktlint — moved to Phase 3: there is no Kotlin source to check yet. AGP 9 has Kotlin built
+      in, so Phase 3 only needs the Kotlin version pinned and `jvmTarget` set to 17.
+
+Notes from Phase 2:
+- Building from the command line needs JDK 21 (`JAVA_HOME`); Gradle does not download one.
+  Android Studio's bundled JDK is 21.
+- `androidx.cardview` stays: 16 layouts use `CardView` directly. It goes when Phase 5 moves them
+  to `MaterialCardView`.
+- Release APK 3.15 MB → 2.87 MB. The R8-optimized release build, signed with the debug key,
+  was installed over existing 3.1.3 data on an API 33 emulator; trips, expenses, shares, the
+  fuel calculator and About all worked. The Settings menu item is disabled in
+  `menu_main.xml` (it already was in 3.1.3), which fits B10.
+- Lint now reports `GestureBackNavigation` on `MainActivity.onBackPressed` (P2, baselined).
 
 ### Phase 3 — Kotlin and architecture (A)
 - [ ] `domain/` calculators in Kotlin with unit tests (fuel, split with remainder, settlement)
