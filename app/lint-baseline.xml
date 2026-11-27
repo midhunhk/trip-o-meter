@@ -2,46 +2,13 @@
 <issues format="6" by="lint 9.5.3" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.3)" variant="all" version="9.5.3">
 
     <issue
-        id="GestureBackNavigation"
-        message="`onBackPressed` is no longer called for back gestures; migrate to AndroidX&apos;s backward compatible `OnBackPressedDispatcher`"
-        errorLine1="    public void onBackPressed() {"
-        errorLine2="                ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/activities/MainActivity.java"
-            line="181"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="DefaultLocale"
-        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
-        errorLine1="                String strFuelNeeded = String.format(AppConstants.RESULT_FORMAT, calcResult.getFuelQuantityNeeded());"
-        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/fragments/fuelcalc/FuelCalcFragment.java"
-            line="161"
-            column="40"/>
-    </issue>
-
-    <issue
-        id="DefaultLocale"
-        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
-        errorLine1="                String strTotalFuelPrice = String.format(AppConstants.RESULT_FORMAT, calcResult.getFuelPriceTotal());"
-        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/fragments/fuelcalc/FuelCalcFragment.java"
-            line="163"
-            column="44"/>
-    </issue>
-
-    <issue
         id="OldTargetApi"
         message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
         errorLine1="        targetSdk = libs.versions.targetSdk.get().toInt()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="build.gradle.kts"
-            line="12"
+            line="15"
             column="9"/>
     </issue>
 
@@ -54,72 +21,6 @@
             file="../gradle/libs.versions.toml"
             line="7"
             column="13"/>
-    </issue>
-
-    <issue
-        id="InflateParams"
-        message="Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout&apos;s root element)"
-        errorLine1="            convertView = inflater.inflate(R.layout.contact_spinner_item, null);"
-        errorLine2="                                                                          ~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/views/adapters/ContactSpinnerAdapter.java"
-            line="72"
-            column="75"/>
-    </issue>
-
-    <issue
-        id="Deprecated"
-        message="`android:capitalize` is deprecated: Use `inputType` instead"
-        errorLine1="        android:capitalize=&quot;words&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/xml/pref_general.xml"
-            line="12"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UseRequiresApi"
-        message="Use `@RequiresApi(Build.VERSION_CODES.HONEYCOMB)` instead of `@TargetApi` to propagate the requirement to callers of `onBuildHeaders`"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.HONEYCOMB)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/activities/SettingsActivity.java"
-            line="163"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="UseRequiresApi"
-        message="Use `@RequiresApi(Build.VERSION_CODES.HONEYCOMB)` instead of `@TargetApi` to propagate the requirement to users of `GeneralPreferenceFragment`"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.HONEYCOMB)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/activities/SettingsActivity.java"
-            line="183"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="UseRequiresApi"
-        message="Use `@RequiresApi(Build.VERSION_CODES.HONEYCOMB)` instead of `@TargetApi` to propagate the requirement to users of `NotificationPreferenceFragment`"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.HONEYCOMB)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/activities/SettingsActivity.java"
-            line="214"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="UseRequiresApi"
-        message="Use `@RequiresApi(Build.VERSION_CODES.HONEYCOMB)` instead of `@TargetApi` to propagate the requirement to users of `DataSyncPreferenceFragment`"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.HONEYCOMB)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/activities/SettingsActivity.java"
-            line="244"
-            column="5"/>
     </issue>
 
     <issue
@@ -142,83 +43,6 @@
             file="src/main/res/layout/fragment_trip_empty.xml"
             line="31"
             column="17"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="            mViewAdapter.notifyDataSetChanged();"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/fragments/expenses/TripsListFragment.java"
-            line="264"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="            mViewAdapter.notifyDataSetChanged();"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/fragments/expenses/TripsListFragment.java"
-            line="288"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="                    mViewAdapter.notifyDataSetChanged();"
-        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/fragments/expenses/TripsListFragment.java"
-            line="310"
-            column="21"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 11"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.HONEYCOMB)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/activities/SettingsActivity.java"
-            line="163"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 11"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.HONEYCOMB)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/activities/SettingsActivity.java"
-            line="183"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 11"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.HONEYCOMB)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/activities/SettingsActivity.java"
-            line="214"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 11"
-        errorLine1="    @TargetApi(Build.VERSION_CODES.HONEYCOMB)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/activities/SettingsActivity.java"
-            line="244"
-            column="5"/>
     </issue>
 
     <issue
@@ -348,52 +172,8 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="47"
+            line="45"
             column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.str_profile_select_title` appears to be unused"
-        errorLine1="    &lt;string name=&quot;str_profile_select_title&quot;>Choose Default Profile&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="54"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.array.list_preference_entries` appears to be unused"
-        errorLine1="    &lt;string-array name=&quot;list_preference_entries&quot;>"
-        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="114"
-            column="19"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.array.list_preference_entry_values` appears to be unused"
-        errorLine1="    &lt;string-array name=&quot;list_preference_entry_values&quot;>"
-        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="120"
-            column="19"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.array.multi_select_list_preference_default_value` appears to be unused"
-        errorLine1="    &lt;string-array name=&quot;multi_select_list_preference_default_value&quot;/>"
-        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="126"
-            column="19"/>
     </issue>
 
     <issue
@@ -405,17 +185,6 @@
             file="src/main/res/values/styles.xml"
             line="24"
             column="12"/>
-    </issue>
-
-    <issue
-        id="NotShrinkingResources"
-        message="If enabling minification, also set isShrinkResources = true"
-        errorLine1="            isMinifyEnabled = true"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="build.gradle.kts"
-            line="20"
-            column="13"/>
     </issue>
 
     <issue
@@ -458,13 +227,6 @@
         message="Found bitmap drawable `res/drawable/ic_dots.png` in densityless folder">
         <location
             file="src/main/res/drawable/ic_dots.png"/>
-    </issue>
-
-    <issue
-        id="IconLocation"
-        message="Found bitmap drawable `res/drawable/ic_face_profile.png` in densityless folder">
-        <location
-            file="src/main/res/drawable/ic_face_profile.png"/>
     </issue>
 
     <issue
@@ -717,39 +479,6 @@
     </issue>
 
     <issue
-        id="SetTextI18n"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="        mTripTotalExpenses.setText(getString(R.string.str_total_expenses) + &quot; : &quot; + mExpenseManager.getTotalTripExpenses(mTripId));"
-        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/fragments/expenses/TripDetailsFragment.java"
-            line="160"
-            column="36"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="            holder.mTripMemberCount.setText(membersCount + &quot; Members&quot;);"
-        errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/views/adapters/TripRecyclerViewAdapter.java"
-            line="84"
-            column="45"/>
-    </issue>
-
-    <issue
-        id="SetTextI18n"
-        message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="            holder.mTripMemberCount.setText(membersCount + &quot; Members&quot;);"
-        errorLine2="                                                           ~~~~~~~~~~">
-        <location
-            file="src/main/java/com/ae/apps/tripmeter/views/adapters/TripRecyclerViewAdapter.java"
-            line="84"
-            column="60"/>
-    </issue>
-
-    <issue
         id="RelativeOverlap"
         message="`@id/btnTripMemberAdd` can overlap `TextView-1` if @string/str_trip_members, @string/str_trip_add_member grow due to localized text expansion"
         errorLine1="            &lt;Button"
@@ -801,28 +530,6 @@
             line="32"
             column="34"
             message="Incompatible direction here"/>
-    </issue>
-
-    <issue
-        id="RtlSymmetry"
-        message="When you define `paddingLeft` you should probably also define `paddingRight` for right-to-left symmetry"
-        errorLine1="                android:paddingLeft=&quot;@dimen/unit_m&quot;"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/fragment_pick_profile_dialog.xml"
-            line="69"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="RtlSymmetry"
-        message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
-        errorLine1="                android:paddingStart=&quot;@dimen/unit_m&quot; />"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/fragment_pick_profile_dialog.xml"
-            line="70"
-            column="17"/>
     </issue>
 
     <issue
@@ -977,17 +684,6 @@
             file="src/main/res/layout/fragment_fuel_calc.xml"
             line="112"
             column="38"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `paddingLeft`; already defining `paddingStart` with `targetSdkVersion` 36"
-        errorLine1="                android:paddingLeft=&quot;@dimen/unit_m&quot;"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/fragment_pick_profile_dialog.xml"
-            line="69"
-            column="17"/>
     </issue>
 
     <issue

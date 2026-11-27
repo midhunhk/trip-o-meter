@@ -21,6 +21,7 @@ lib-aeapps = "v5.1.0"
 androidx-activity = "1.13.0"
 androidx-appcompat = "1.8.0"
 androidx-cardview = "1.0.0"
+androidx-core = "1.19.1"
 androidx-fragment = "1.9.1"
 androidx-lifecycle = "2.11.1"
 androidx-recyclerview = "1.4.0"
@@ -43,6 +44,7 @@ aeapps-utilities = { module = "com.github.midhunhk.lib-aeapps:utilities", versio
 androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "androidx-activity" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
 androidx-cardview = { module = "androidx.cardview:cardview", version.ref = "androidx-cardview" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "androidx-fragment" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx-lifecycle" }
