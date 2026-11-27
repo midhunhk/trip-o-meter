@@ -2,6 +2,9 @@
 ## Version 4.0 (Feather Mountain)
 **Trip O Meter 4.0.0 [Unreleased]**
 * In development; see [guides/RELEASE-PLAN-v4.md](guides/RELEASE-PLAN-v4.md)
+* [FIXED] Deleting a trip left its expenses behind and could delete an expense from another trip
+* [FIXED] The person who paid an expense was not credited unless they were also one of its members
+* [FIXED] App crash when entering "." as a distance, price, mileage or expense amount
 
 ## Version 3.1 (El Dorado)
 **Trip O Meter 3.1.3 [Jul 2025]**

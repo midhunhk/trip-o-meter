@@ -1,6 +1,6 @@
 # Trip O Meter 4.0 — Analysis and Modernization Plan
 
-Status: **Phase 0 done on `feather-mountain`** · Written 2026-11-26 · Baseline: `master` at `e5f7b3d` (3.1.3)
+Status: **Phases 0–1 done on `feather-mountain`** · Written 2026-11-26 · Baseline: `master` at `e5f7b3d` (3.1.3)
 
 This page records what the 9-year-old codebase looks like today, what is wrong with it, and what
 should change for 4.0 (codename **Feather Mountain**). 4.0 is allowed to break everything that is
@@ -243,12 +243,23 @@ and no errors (most: `RtlHardcoded` 38, `IconLocation` 18, `UnusedResources` 16;
 `GestureBackNavigation`, which confirms P2); unsigned release APK builds. Dependabot starts once
 `.github/dependabot.yml` is on `master`.
 
-### Phase 1 — Lock behaviour with tests, fix data bugs (A)
-- [ ] Make `ExpenseManager` testable: inject the database and contacts gateway instead of building them in a singleton
-- [ ] Failing tests for B1 (trip delete) and B2 (payer not a member), then fix
-- [ ] B3 safe number parsing in both input screens
-- [ ] Characterization tests for split calculation and fuel calculation (they become the spec for `domain/`)
+### Phase 1 — Lock behaviour with tests, fix data bugs (A) — done
+- [x] Make `ExpenseManager` testable: package-private constructor takes the database and contacts gateway
+- [x] Failing tests for B1 (trip delete) and B2 (payer not a member), then fix
+- [x] B3 safe number parsing in both input screens (`NumberInputs.parseDecimal`)
+- [x] Characterization tests for split calculation (`ExpenseManagerTest`) and the database
+      (`TripExpensesDatabaseTest`, real SQLite through Robolectric); fuel calculation is covered
+      by the existing `FuelCalcManagerTest`
 - [ ] *(optional, D7)* cut 3.1.4 from these fixes
+
+Notes from Phase 1:
+- Jetifier was turned off here instead of in Phase 2: it cannot read a Java 25 jar that
+  Robolectric depends on, and `checkJetifier` reports no legacy support libraries.
+- Robolectric is pinned to SDK 35 (`app/src/test/resources/robolectric.properties`) because SDK 36
+  needs Java 21. Remove the pin when Phase 2 moves the build to a Java 21 toolchain.
+- The B2 fix applies to new expenses. Shares already stored stay as they are; the Phase 4
+  migration recomputes them from the expense rows.
+- 27 unit tests (was 15).
 
 ### Phase 2 — Modern build (A)
 - [ ] Kotlin DSL, `gradle/libs.versions.toml`, `plugins {}` block; drop `buildscript`/`allprojects`
