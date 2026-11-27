@@ -39,8 +39,9 @@ import com.ae.apps.tripmeter.models.TripExpense;
 import com.ae.apps.tripmeter.models.TripMemberShare;
 import com.ae.apps.tripmeter.utils.AppConstants;
 
-import java.util.Calendar;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Manages Expenses - interacts with the database and ExpenseContactManager
@@ -78,14 +79,23 @@ public class ExpenseManager {
      * @param context new instance
      */
     private ExpenseManager(final Context context) {
-        mResources = context.getResources();
-        mExpensesDatabase = new TripExpensesDatabase(context);
+        this(context.getResources(),
+                new TripExpensesDatabase(context),
+                ExpenseContactApiGatewayImpl.newInstance(context));
 
-        mContactManager = ExpenseContactApiGatewayImpl.newInstance(context);
         // Fetch all contacts
         mContactManager.initialize(ContactInfoFilterOptions.of(true));
+    }
 
-        Log.d(TAG, "Created ExpenseManager instance");
+    /**
+     * Creates an ExpenseManager with the given dependencies. Used by tests.
+     */
+    ExpenseManager(final Resources resources,
+                   final TripExpensesDatabase expensesDatabase,
+                   final ExpenseContactApiGatewayImpl contactManager) {
+        mResources = resources;
+        mExpensesDatabase = expensesDatabase;
+        mContactManager = contactManager;
     }
 
     //--------------------------------------------------------------------
@@ -199,35 +209,38 @@ public class ExpenseManager {
      * Calculate the share for each member for this expense and update the database
      */
     private void calculateExpenseShares(TripExpense tripExpense) {
-        TripMemberShare tripMemberShare;
-
         float totalExpense = tripExpense.getAmount();
-        String[] memberIds = tripExpense.getMemberIds().split(MEMBER_ID_SEPARATOR);
         String contributorId = tripExpense.getPaidById();
-        int memberCount = memberIds.length;
 
-        float shareAmount;
-        if (memberCount > 0 && totalExpense > 0) {
-            float memberShare = totalExpense / memberCount;
-
-            for (String memberId : memberIds) {
-                // Contributor's share is expense minus his share
-                // -ve to indicate it is to be received
-                if (memberId.equals(contributorId)) {
-                    shareAmount = -(totalExpense - memberShare);
-                } else {
-                    shareAmount = memberShare;
-                }
-
-                // Create the MemberShare model and save in database
-                tripMemberShare = new TripMemberShare();
-                tripMemberShare.setTripId(tripExpense.getTripId());
-                tripMemberShare.setExpenseId(tripExpense.getId());
-                tripMemberShare.setMemberId(memberId);
-                tripMemberShare.setShare(shareAmount);
-
-                addExpenseShare(tripMemberShare);
+        // Each member owes an equal part (positive share)
+        Map<String, Float> shares = new LinkedHashMap<>();
+        for (String memberId : tripExpense.getMemberIds().split(MEMBER_ID_SEPARATOR)) {
+            if (!memberId.trim().isEmpty()) {
+                shares.put(memberId.trim(), 0f);
             }
+        }
+        if (shares.isEmpty() || totalExpense <= 0) {
+            return;
+        }
+        float memberShare = totalExpense / shares.size();
+        for (String memberId : shares.keySet()) {
+            shares.put(memberId, memberShare);
+        }
+
+        // The contributor is owed the whole amount (negative share), whether or not
+        // they are one of the members sharing the expense, so the shares sum to zero
+        if (null != contributorId && !contributorId.isEmpty()) {
+            Float contributorShare = shares.get(contributorId);
+            shares.put(contributorId, (null == contributorShare ? 0f : contributorShare) - totalExpense);
+        }
+
+        for (Map.Entry<String, Float> entry : shares.entrySet()) {
+            TripMemberShare tripMemberShare = new TripMemberShare();
+            tripMemberShare.setTripId(tripExpense.getTripId());
+            tripMemberShare.setExpenseId(tripExpense.getId());
+            tripMemberShare.setMemberId(entry.getKey());
+            tripMemberShare.setShare(entry.getValue());
+            addExpenseShare(tripMemberShare);
         }
     }
 
@@ -268,14 +281,6 @@ public class ExpenseManager {
         for (Trip trip : trips) {
             trip.getMembers().addAll(mContactManager.getContactsFromIds(trip.getMemberIds()));
         }
-    }
-
-    private Trip getMockTrip() {
-        Trip trip = new Trip();
-        trip.setName("Test Trip " + Math.round(Math.random() * 10));
-        trip.setStartDate(Calendar.getInstance().getTimeInMillis());
-        trip.setMemberIds("27799,28104,49741");
-        return trip;
     }
 
     /**

@@ -249,7 +249,7 @@ public class TripExpensesDatabase extends DataBaseHelper {
      */
     public long removeTripExpensesByTripId(String tripId) {
         removeTripExpenseSharesByTripId(tripId);
-        return delete(DatabaseConstants.TRIP_EXPENSE_TABLE, DatabaseConstants.TRIP_EXPENSE_ID + "=?", new String[]{tripId});
+        return delete(DatabaseConstants.TRIP_EXPENSE_TABLE, DatabaseConstants.TRIP_EXPENSE_TRIP_ID + "=?", new String[]{tripId});
     }
 
     /**

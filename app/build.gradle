@@ -23,6 +23,11 @@ android {
     lint {
         abortOnError false
     }
+
+    testOptions {
+        // Robolectric tests (database) need the merged manifest and resources
+        unitTests.includeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -38,6 +43,7 @@ dependencies {
     // Unit Tests
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.mockito:mockito-core:5.18.0'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
 
     // Instrumented Unit Tests
     androidTestImplementation('androidx.test.espresso:espresso-core:3.1.0', {
