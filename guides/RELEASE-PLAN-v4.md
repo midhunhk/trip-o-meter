@@ -1,6 +1,6 @@
 # Trip O Meter 4.0 — Analysis and Modernization Plan
 
-Status: **planning on `feather-mountain`** · Written 2026-11-26 · Baseline: `master` at `e5f7b3d` (3.1.3)
+Status: **Phase 0 done on `feather-mountain`** · Written 2026-11-26 · Baseline: `master` at `e5f7b3d` (3.1.3)
 
 This page records what the 9-year-old codebase looks like today, what is wrong with it, and what
 should change for 4.0 (codename **Feather Mountain**). 4.0 is allowed to break everything that is
@@ -232,11 +232,16 @@ schema, before any release.
 
 Each phase ends with a green build and can be released on its own.
 
-### Phase 0 — Repository and build health (A)
-- [ ] R1 commit the Gradle wrapper; fix `.gitignore`
-- [ ] R2 GitHub Actions CI (test, lint, assembleRelease) + Dependabot; delete `.travis.yml`
-- [ ] Remove manifest `versionCode`/`versionName`; remove dead commented code (R4, partial)
-- [ ] README and VersionHistory point at Feather Mountain / 4.0 *(done in this change)*
+### Phase 0 — Repository and build health (A) — done
+- [x] R1 commit the Gradle wrapper (8.13); fix `.gitignore`; `.gitattributes` keeps `gradlew` LF
+- [x] R2 GitHub Actions CI (unit tests, lint, assembleRelease) + Dependabot; delete `.travis.yml`
+- [x] Remove manifest `versionCode`/`versionName`; remove commented-out build code (R4, partial)
+- [x] README and VersionHistory point at Feather Mountain / 4.0
+
+Baseline after Phase 0 (local build, JDK 17): 15 unit tests pass; lint reports about 120 warnings
+and no errors (most: `RtlHardcoded` 38, `IconLocation` 18, `UnusedResources` 16; also
+`GestureBackNavigation`, which confirms P2); unsigned release APK builds. Dependabot starts once
+`.github/dependabot.yml` is on `master`.
 
 ### Phase 1 — Lock behaviour with tests, fix data bugs (A)
 - [ ] Make `ExpenseManager` testable: inject the database and contacts gateway instead of building them in a singleton
