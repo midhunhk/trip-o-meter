@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Never requested. Only lets the move to the version 2 database (Migration1To2) name the
+         members of trips saved by 3.x, which required this permission. Remove it in a later
+         release, once users have moved to 4.0. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <!--<uses-permission android:name="android.permission.READ_PROFILE" />-->
 
     <application
         android:name=".TripMeterApp"

@@ -33,9 +33,6 @@ interface TripRepository {
 
     /** Reads a contact picked in the system contact picker, as a new member. */
     suspend fun memberFromContact(contactUri: String): Member?
-
-    /** [members] with the photos of those picked from contacts, where they can be read. */
-    suspend fun withPhotos(members: List<Member>): List<Member>
 }
 
 class RoomTripRepository(
@@ -80,13 +77,6 @@ class RoomTripRepository(
 
     override suspend fun memberFromContact(contactUri: String) = withContext(ioDispatcher) {
         contacts.readPicked(contactUri)?.let { Member(name = it.name, contactId = it.contactId) }
-    }
-
-    override suspend fun withPhotos(members: List<Member>) = withContext(ioDispatcher) {
-        members.map { member ->
-            val photo = member.contactId?.let(contacts::photoOf)
-            if (photo == null) member else member.copy(photo = photo)
-        }
     }
 
     private fun TripWithMembers.toTrip() = Trip(

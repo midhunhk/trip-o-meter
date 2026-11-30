@@ -1,11 +1,8 @@
 package com.ae.apps.tripmeter.data
 
 import android.Manifest
-import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.provider.ContactsContract.Contacts
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -14,7 +11,13 @@ import com.ae.apps.tripmeter.database.ContactNames
 /** A contact picked in the system contact picker. */
 data class PickedContact(val contactId: String, val name: String)
 
-/** What the app reads from the phone's contacts. Blocking; call off the main thread. */
+/**
+ * What the app reads from the phone's contacts. Blocking; call off the main thread.
+ *
+ * [namesOf] needs the READ_CONTACTS permission, which the app declares but never asks for: it is
+ * only there so that the move to the version 2 database can name the members of trips saved by
+ * earlier versions, which needed the permission.
+ */
 interface ContactsReader : ContactNames {
 
     /**
@@ -22,9 +25,6 @@ interface ContactsReader : ContactNames {
      * one contact, so this needs no permission.
      */
     fun readPicked(contactUri: String): PickedContact?
-
-    /** The contact's photo, or null if there is none or contacts cannot be read. */
-    fun photoOf(contactId: String): Bitmap?
 }
 
 class AndroidContactsReader(context: Context) : ContactsReader {
@@ -81,16 +81,5 @@ class AndroidContactsReader(context: Context) : ContactsReader {
             }
         }
         return names
-    }
-
-    override fun photoOf(contactId: String): Bitmap? {
-        val id = contactId.toLongOrNull() ?: return null
-        if (!canReadContacts()) return null
-        return try {
-            val uri = ContentUris.withAppendedId(Contacts.CONTENT_URI, id)
-            Contacts.openContactPhotoInputStream(resolver, uri)?.use(BitmapFactory::decodeStream)
-        } catch (e: SecurityException) {
-            null
-        }
     }
 }

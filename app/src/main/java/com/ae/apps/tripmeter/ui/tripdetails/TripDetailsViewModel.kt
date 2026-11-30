@@ -46,9 +46,6 @@ class TripDetailsViewModel(
         viewModelScope.launch {
             val trip = repository.getTrip(tripId) ?: return@launch
             _state.value = stateOf(trip, trip.members, repository.getExpenses(tripId))
-            // Photos of members picked from contacts can be slow to read; show them when ready
-            val members = repository.withPhotos(trip.members)
-            _state.update { latest -> latest?.let { stateOf(it.trip, members, it.expenses) } }
         }
     }
 

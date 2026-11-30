@@ -57,13 +57,6 @@ class TripDetailsViewModelTest {
     }
 
     @Test
-    fun state_readsMemberPhotos() {
-        viewModel()
-
-        assertEquals(listOf(1L, 2L, 3L), repository.photoRequests)
-    }
-
-    @Test
     fun state_unknownTrip_staysNull() {
         assertNull(viewModel(tripId = 99).state.value)
     }

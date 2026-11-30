@@ -16,9 +16,6 @@ class FakeTripRepository(
     val expenses = expenses.toMutableList()
     private var nextId = 100L
 
-    /** Ids of the members [withPhotos] was asked about. */
-    val photoRequests = mutableListOf<Long>()
-
     override suspend fun getTrips() = trips.toList()
 
     override suspend fun getTrip(tripId: Long) = trips.firstOrNull { it.id == tripId }
@@ -44,9 +41,4 @@ class FakeTripRepository(
         expense.copy(id = nextId++).also { expenses += it }
 
     override suspend fun memberFromContact(contactUri: String) = pickable[contactUri]
-
-    override suspend fun withPhotos(members: List<Member>): List<Member> {
-        photoRequests += members.map { it.id }
-        return members
-    }
 }

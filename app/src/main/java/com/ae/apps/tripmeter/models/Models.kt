@@ -1,7 +1,5 @@
 package com.ae.apps.tripmeter.models
 
-import android.graphics.Bitmap
-
 /** A trip and its members. */
 data class Trip(
     val id: Long = 0,
@@ -12,15 +10,10 @@ data class Trip(
 )
 
 /**
- * A member of a trip. Members are stored with the trip; [contactId] links a member picked from
- * the phone's contacts, for showing their photo.
+ * A member of a trip, stored with the trip. [contactId] is the phone contact the member was
+ * picked from, if any; the name is copied when the member is added.
  */
-data class Member(
-    val id: Long = 0,
-    val name: String,
-    val contactId: String? = null,
-    val photo: Bitmap? = null
-)
+data class Member(val id: Long = 0, val name: String, val contactId: String? = null)
 
 /**
  * An expense of a trip, paid by [paidById] and shared by the members in [parts]. Amounts are in

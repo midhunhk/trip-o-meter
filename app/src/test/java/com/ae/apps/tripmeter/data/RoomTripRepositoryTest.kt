@@ -1,6 +1,5 @@
 package com.ae.apps.tripmeter.data
 
-import android.graphics.Bitmap
 import androidx.room.Room
 import com.ae.apps.tripmeter.database.TripMeterDatabase
 import com.ae.apps.tripmeter.models.Member
@@ -11,7 +10,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -25,12 +23,9 @@ class RoomTripRepositoryTest {
         TripMeterDatabase::class.java
     ).build()
 
-    private val photo = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
     private val contacts = object : ContactsReader {
         override fun readPicked(contactUri: String) =
             if (contactUri == "content://contacts/7") PickedContact("7", "Chen") else null
-
-        override fun photoOf(contactId: String) = if (contactId == "7") photo else null
 
         override fun namesOf(contactIds: Collection<String>) = emptyMap<String, String>()
     }
@@ -123,14 +118,6 @@ class RoomTripRepositoryTest {
             repository.memberFromContact("content://contacts/7")
         )
         assertNull(repository.memberFromContact("content://contacts/8"))
-    }
-
-    @Test
-    fun withPhotos_addsPhotosOfContacts() = runBlocking {
-        val members = repository.withPhotos(addGoa().members)
-
-        assertNull(members[0].photo)
-        assertSame(photo, members[1].photo)
     }
 
     private fun count(table: String): Int =

@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
@@ -14,12 +15,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager.widget.ViewPager
-import com.ae.apps.lib.custom.views.RoundedImageView
 import com.ae.apps.tripmeter.R
 import com.ae.apps.tripmeter.activities.MainNavigation
 import com.ae.apps.tripmeter.domain.Money
 import com.ae.apps.tripmeter.models.Member
 import com.ae.apps.tripmeter.ui.ViewModelFactory
+import com.ae.apps.tripmeter.ui.common.showInitials
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.launch
@@ -69,7 +70,6 @@ class TripDetailsFragment : Fragment(R.layout.fragment_trip_details) {
                     name.text = state.trip.name
                     total.text =
                         getString(R.string.str_total_expenses_amount, Money.format(state.total))
-                    // Members change once, when their photos have been read
                     if (state.members != shownMembers) {
                         showMembers(members, state.members)
                         shownMembers = state.members
@@ -92,18 +92,14 @@ class TripDetailsFragment : Fragment(R.layout.fragment_trip_details) {
 
     private fun showMembers(container: LinearLayout, members: List<Member>) {
         container.removeAllViews()
-        val margin = resources.getDimensionPixelSize(R.dimen.member_photo_margin)
-        val size = resources.getDimensionPixelSize(R.dimen.member_photo_size)
+        val margin = resources.getDimensionPixelSize(R.dimen.member_avatar_margin)
+        val size = resources.getDimensionPixelSize(R.dimen.member_avatar_size)
         for (member in members) {
-            val photo = RoundedImageView(requireContext())
-            photo.setMemberPhoto(member)
-            photo.contentDescription = member.name
-            val params = LinearLayout.LayoutParams(
-                size,
-                size
-            )
+            val avatar = ImageView(requireContext())
+            avatar.showInitials(member.name, size)
+            val params = LinearLayout.LayoutParams(size, size)
             params.setMargins(margin, margin, margin, margin)
-            container.addView(photo, params)
+            container.addView(avatar, params)
         }
     }
 

@@ -22,6 +22,7 @@ import com.ae.apps.tripmeter.domain.Money
 import com.ae.apps.tripmeter.models.MemberBalance
 import com.ae.apps.tripmeter.models.TripExpense
 import com.ae.apps.tripmeter.ui.ViewModelFactory
+import com.ae.apps.tripmeter.ui.common.showInitials
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
@@ -113,7 +114,7 @@ private class BalancesAdapter :
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = getItem(position)
         holder.name.text = item.member.name
-        holder.photo.setMemberPhoto(item.member)
+        holder.avatar.showInitials(item.member.name, holder.avatarSize)
         holder.amount.text = Money.format(item.balance)
         // Owed money is green, money owed by the member red
         holder.amount.setTextColor(
@@ -126,7 +127,8 @@ private class BalancesAdapter :
     }
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val photo: ImageView = view.findViewById(R.id.contactImage)
+        val avatar: ImageView = view.findViewById(R.id.contactImage)
+        val avatarSize = view.resources.getDimensionPixelSize(R.dimen.image_size)
         val name: TextView = view.findViewById(R.id.txtContactName)
         val amount: TextView = view.findViewById(R.id.txtExpenseAmount)
     }
