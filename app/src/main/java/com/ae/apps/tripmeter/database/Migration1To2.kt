@@ -24,26 +24,20 @@ import com.ae.apps.tripmeter.database.Version1Schema.TRIP_EXPENSE_TRIP_ID
 import com.ae.apps.tripmeter.domain.Money
 import com.ae.apps.tripmeter.domain.SplitCalculator
 
-/** Looks up contact names by contact id; contacts it cannot read are left out. */
-fun interface ContactNames {
-    fun namesOf(contactIds: Collection<String>): Map<String, String>
-}
-
 /**
  * Converts the version 1 database (Trip O Meter 2.0 to 3.x) to the first Room schema.
  *
  * - Trips and expenses keep their ids.
- * - Each contact id in a trip becomes a member of that trip, named from the phone's contacts
- *   when [contactNames] can read them, else "Member 1", "Member 2"… ([fallbackName]).
+ * - Each contact id in a trip becomes a member of that trip, named "Member 1", "Member 2"…
+ *   in the trip's order ([memberName]). Version 1 stored only contact ids, and 4.0 no longer
+ *   reads contacts, so names cannot be carried over; the contact id is kept on the member.
  * - Amounts become minor units, rounding half up.
  * - Each expense is split again from its own members, so expenses that versions before 4.0
  *   split wrongly (bug B2) come out right. The stored shares are not carried over.
  * - Expenses whose trip no longer exists (left behind by bug B1) are dropped.
  */
-class Migration1To2(
-    private val contactNames: ContactNames,
-    private val fallbackName: (position: Int) -> String = { "Member $it" }
-) : Migration(1, 2) {
+class Migration1To2(private val memberName: (position: Int) -> String = { "Member $it" }) :
+    Migration(1, 2) {
 
     override fun migrate(db: SupportSQLiteDatabase) {
         val trips = db.query(
@@ -56,15 +50,6 @@ class Migration1To2(
                 "$TRIP_EXPENSE_PAID_BY, $TRIP_EXPENSE_MEMBERS, $TRIP_EXPENSE_CATEGORY, " +
                 "$TRIP_EXPENSE_NOTE FROM $TRIP_EXPENSE_TABLE ORDER BY $TRIP_EXPENSE_ID"
         ).use { cursor -> cursor.rows { readExpense() } }
-
-        val contactIds = trips.flatMap { it.contactIds } +
-            expenses.flatMap { it.contactIds + listOfNotNull(it.payerContactId) }
-        val names = try {
-            contactNames.namesOf(contactIds.toSet())
-        } catch (e: RuntimeException) {
-            // For example a SecurityException when contacts can no longer be read
-            emptyMap()
-        }
 
         createTables(db)
 
@@ -80,7 +65,7 @@ class Migration1To2(
                     CONFLICT_ABORT,
                     ContentValues().apply {
                         put("trip_id", tripId)
-                        put("name", names[contactId] ?: fallbackName(position))
+                        put("name", memberName(position))
                         put("contact_id", contactId)
                     }
                 )

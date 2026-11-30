@@ -45,7 +45,7 @@
     <string name="str_member_add">Add</string>
     <string name="str_member_remove">%1$s  ✕</string>
     <string name="str_member_remove_description">Remove %1$s</string>
-    <!-- Name of a member whose contact could not be read when moving to version 4 -->
+    <!-- Names of the members of trips saved by version 3, which stored only contact ids -->
     <string name="str_member_fallback_name">Member %1$d</string>
     <string name="str_trip_add">Create Trip</string>
     <string name="str_trip_add_title">Add New Trip</string>

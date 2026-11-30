@@ -23,11 +23,8 @@ class RoomTripRepositoryTest {
         TripMeterDatabase::class.java
     ).build()
 
-    private val contacts = object : ContactsReader {
-        override fun readPicked(contactUri: String) =
-            if (contactUri == "content://contacts/7") PickedContact("7", "Chen") else null
-
-        override fun namesOf(contactIds: Collection<String>) = emptyMap<String, String>()
+    private val contacts = ContactsReader { contactUri ->
+        if (contactUri == "content://contacts/7") PickedContact("7", "Chen") else null
     }
     private val repository =
         RoomTripRepository(database.tripDao(), contacts, Dispatchers.Unconfined)

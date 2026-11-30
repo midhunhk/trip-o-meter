@@ -22,7 +22,7 @@ class AppContainer(context: Context) {
     private val contacts by lazy { AndroidContactsReader(appContext) }
 
     val tripRepository: TripRepository by lazy {
-        val migration = Migration1To2(contacts) { position ->
+        val migration = Migration1To2 { position ->
             appContext.getString(R.string.str_member_fallback_name, position)
         }
         // The database is opened, and migrated if needed, on the first query, off the main thread

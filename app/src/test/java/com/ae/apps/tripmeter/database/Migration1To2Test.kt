@@ -42,7 +42,7 @@ class Migration1To2Test {
     private val context: Context = RuntimeEnvironment.getApplication()
     private var database: TripMeterDatabase? = null
 
-    private val contacts = mapOf("11" to "Asha", "12" to "Ben", "13" to "Chen")
+    // In the fixtures, contacts 11, 12 and 13 are Asha, Ben and Chen
 
     @Before
     fun setUp() {
@@ -83,19 +83,17 @@ class Migration1To2Test {
         assertEquals(TripEntity(2, "Ooty", 2000, settled = true), trips[1].trip)
 
         val goa = trips[0].members.sortedBy { it.id }
+        // Version 1 stored only contact ids, so members are named by their place in the trip
         assertEquals(
-            listOf("Asha" to "11", "Ben" to "12", "Chen" to "13"),
-            goa.map {
-                it.name to
-                    it.contactId
-            }
+            listOf("Member 1" to "11", "Member 2" to "12", "Member 3" to "13"),
+            goa.map { it.name to it.contactId }
         )
-        // Contact 14 cannot be read, so the member is named by position
         val ooty = trips[1].members.sortedBy { it.id }
         assertEquals(
-            listOf("Ben" to "12", "Member 2" to "14"),
+            listOf("Member 1" to "12", "Member 2" to "14"),
             ooty.map {
-                it.name to it.contactId
+                it.name to
+                    it.contactId
             }
         )
         assertTrue("members belong to one trip", goa.none { it.id in ooty.map { o -> o.id } })
@@ -164,17 +162,20 @@ class Migration1To2Test {
     }
 
     @Test
-    fun contactsUnreadable_membersAreNamedByPosition() = runBlocking {
-        version1 { trip("Goa", "11,12") }
+    fun payerMissingFromTheTripsMembers_becomesTheNextMember() = runBlocking {
+        version1 {
+            trip("Goa", "11,12")
+            expense(tripId = 1, amount = 10f, paidBy = "15", members = "11,12")
+        }
 
-        val dao = migrate(ContactNames { throw SecurityException("no access") }).tripDao()
+        val dao = migrate().tripDao()
 
+        val members = dao.getTrip(1)!!.members.sortedBy { it.id }
         assertEquals(
-            listOf("Member 1", "Member 2"),
-            dao.getTrip(1)!!.members.sortedBy {
-                it.id
-            }.map { it.name }
+            listOf("Member 1" to "11", "Member 2" to "12", "Member 3" to "15"),
+            members.map { it.name to it.contactId }
         )
+        assertEquals(members[2].id, dao.getExpenses(1).single().expense.paidBy)
     }
 
     @Test
@@ -266,14 +267,11 @@ class Migration1To2Test {
         db.close()
     }
 
-    private fun migrate(
-        names: ContactNames = ContactNames { ids ->
-            contacts.filterKeys { it in ids }
-        }
-    ) = Room.databaseBuilder(context, TripMeterDatabase::class.java, TripMeterDatabase.NAME)
-        .addMigrations(Migration1To2(names))
-        .build()
-        .also { database = it }
+    private fun migrate() =
+        Room.databaseBuilder(context, TripMeterDatabase::class.java, TripMeterDatabase.NAME)
+            .addMigrations(Migration1To2())
+            .build()
+            .also { database = it }
 
     private fun names(sql: String): List<String> =
         database!!.openHelper.readableDatabase.query(sql).use { cursor ->
