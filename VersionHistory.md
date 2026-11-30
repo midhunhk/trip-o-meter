@@ -13,7 +13,8 @@
 * [IMPROVED] Rewritten in Kotlin
 * [REMOVED] The unused Settings screen
 * [ADDED] Trip members can be typed in; they no longer have to be phone contacts
-* [IMPROVED] The app no longer needs access to your contacts; picking a contact shares only that contact
+* [IMPROVED] The app no longer asks for access to your contacts; picking a contact shares only that contact
+* [CHANGED] Members of trips from earlier versions are named Member 1, Member 2… after the upgrade
 * [CHANGED] Members are shown with their initials instead of contact photos
 * [IMPROVED] New database; existing trips and expenses are moved over on first launch
 

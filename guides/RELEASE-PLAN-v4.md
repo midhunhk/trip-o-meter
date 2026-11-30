@@ -319,8 +319,7 @@ Notes from Phase 3:
 - [x] Room 2.8.5 (KSP 2.3.14) schema v2 with exported schema JSON (`app/schemas/`)
 - [x] `Migration1To2` + migration tests from a v1 fixture (Robolectric; Room validates the
       migrated schema on open)
-- [x] Members table; members typed in or picked from contacts (D4, B8); the app no longer asks
-      for `READ_CONTACTS` (P3) — see the open question below
+- [x] Members table; members typed in or picked from contacts (D4, B8); `READ_CONTACTS` removed (P3)
 
 lib-aeapps 6.0 is not released yet (2026-11-30: no `v6` tag; `nannyberry` is at
 `6.0.0-alpha.01`), so this phase stays on 5.1.0. Room removes the app's use of `DataBaseHelper`
@@ -333,17 +332,16 @@ Notes from Phase 4:
 - `expense_split` stores each member's part of an expense; the payer's credit comes from
   `expense.paid_by`. `SplitCalculator` gained `parts()` and `shares()` for this.
 - lib-aeapps `contacts-api` is no longer used either: it read every contact to look one up.
-  Names (for the migration) and photos are read by id with `ContentResolver`; picked contacts
-  through the picker's own grant. The app now uses only `core` and `utilities` from lib-aeapps.
+  Picked contacts are read with `ContentResolver` through the picker's own grant. The app now uses only `core` and `utilities` from lib-aeapps.
 - On an API 33 emulator: a 3.x database with a payer-not-a-member expense and an uneven split
   was upgraded by the R8 release build with balances matching to the cent; with the permission
   revoked, everything still works. Found and fixed there: default member avatars drew at full
   size in the trip header.
-- 54 unit tests.
+- 56 unit tests.
 - **Decided 2026-11-30 (P3):** no contact photos; members show their initials. `READ_CONTACTS`
-  stays declared for 4.0 (never requested) only so `Migration1To2` can name the members of
-  trips saved by 3.x. Remove it in a 4.x release once most users have upgraded; after that, a
-  3.x user upgrading straight to that release gets "Member 1", "Member 2"… names.
+  is removed: the app requests no user permissions. Members of trips saved by 3.x are named
+  "Member 1", "Member 2"… because their names cannot be read without the permission (accepted:
+  the app has few users). Renaming members (F8) would let users fix these names.
 
 ### Phase 4b — lib-aeapps 6.0 (after 6.0 is released)
 - [ ] Move to the 6.0 artifacts. Expected changes are limited to the views from `core`
@@ -362,10 +360,11 @@ Notes from Phase 4:
 - [ ] F2 edit / delete expense
 - [ ] F3 settle up + mark trip settled
 - [ ] F5 share summary · F6 cost per person · P5 backup rules · P7 locale formatting
+- [ ] F8 rename and add members of an existing trip (fixes the "Member N" names of trips from 3.x)
 
 ### Phase 7 — Release 4.0.0
 - [ ] Upgrade test on a device with real 3.1.3 data (install 3.1.3, add trips, upgrade)
-- [ ] Play Data safety form: contacts are read on the device only (names, once, while upgrading from 3.x) and never collected or shared
+- [ ] Play Data safety form: no contacts access; picked contacts' names stay on the device
 - [ ] New screenshots, feature graphic, `docs/` site (F7)
 - [ ] VersionHistory, tag `v4.0.0`, merge `feather-mountain` → `master`
 
