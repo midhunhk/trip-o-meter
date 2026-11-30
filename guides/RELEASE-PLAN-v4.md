@@ -340,9 +340,10 @@ Notes from Phase 4:
   revoked, everything still works. Found and fixed there: default member avatars drew at full
   size in the trip header.
 - 54 unit tests.
-- **Open question (P3):** `READ_CONTACTS` is still declared in the manifest, only so that users
-  who granted it before keep seeing contact photos; the app never asks for it. Removing it
-  drops those photos but lets the Play listing say the app does not read contacts.
+- **Decided 2026-11-30 (P3):** no contact photos; members show their initials. `READ_CONTACTS`
+  stays declared for 4.0 (never requested) only so `Migration1To2` can name the members of
+  trips saved by 3.x. Remove it in a 4.x release once most users have upgraded; after that, a
+  3.x user upgrading straight to that release gets "Member 1", "Member 2"… names.
 
 ### Phase 4b — lib-aeapps 6.0 (after 6.0 is released)
 - [ ] Move to the 6.0 artifacts. Expected changes are limited to the views from `core`
@@ -364,7 +365,7 @@ Notes from Phase 4:
 
 ### Phase 7 — Release 4.0.0
 - [ ] Upgrade test on a device with real 3.1.3 data (install 3.1.3, add trips, upgrade)
-- [ ] Play Data safety form updated (contacts no longer collected, if P3 lands)
+- [ ] Play Data safety form: contacts are read on the device only (names, once, while upgrading from 3.x) and never collected or shared
 - [ ] New screenshots, feature graphic, `docs/` site (F7)
 - [ ] VersionHistory, tag `v4.0.0`, merge `feather-mountain` → `master`
 
