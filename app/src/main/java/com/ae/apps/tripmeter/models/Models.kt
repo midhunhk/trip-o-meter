@@ -2,28 +2,39 @@ package com.ae.apps.tripmeter.models
 
 import android.graphics.Bitmap
 
-/** A trip. Members are contact ids until members get their own table (4.0 plan, Phase 4). */
+/** A trip and its members. */
 data class Trip(
     val id: Long = 0,
     val name: String,
-    val memberIds: List<String>,
     val startDate: Long,
-    val settled: Boolean = false
+    val settled: Boolean = false,
+    val members: List<Member> = emptyList()
 )
 
-/** An expense of a trip. [amount] is in minor units (see [com.ae.apps.tripmeter.domain.Money]). */
+/**
+ * A member of a trip. Members are stored with the trip; [contactId] links a member picked from
+ * the phone's contacts, for showing their photo.
+ */
+data class Member(
+    val id: Long = 0,
+    val name: String,
+    val contactId: String? = null,
+    val photo: Bitmap? = null
+)
+
+/**
+ * An expense of a trip, paid by [paidById] and shared by the members in [parts]. Amounts are in
+ * minor units (see [com.ae.apps.tripmeter.domain.Money]); the parts add up to [amount].
+ */
 data class TripExpense(
     val id: Long = 0,
     val tripId: Long,
     val amount: Long,
-    val paidById: String,
-    val memberIds: List<String>,
+    val paidById: Long,
+    val parts: Map<Long, Long>,
     val category: String = "",
     val note: String = ""
 )
-
-/** A trip member, read from the contacts. [name] is null if the contact no longer exists. */
-data class Member(val id: String, val name: String?, val photo: Bitmap? = null)
 
 /** What a member owes (positive) or is owed (negative) for a whole trip, in minor units. */
 data class MemberBalance(val member: Member, val balance: Long)

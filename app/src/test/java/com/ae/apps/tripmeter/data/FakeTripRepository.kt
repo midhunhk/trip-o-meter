@@ -8,19 +8,26 @@ import com.ae.apps.tripmeter.models.TripExpense
 class FakeTripRepository(
     trips: List<Trip> = emptyList(),
     expenses: List<TripExpense> = emptyList(),
-    /** Contacts by id; ids not here are unknown contacts. */
-    private val contacts: Map<String, String> = emptyMap()
+    /** Contacts the picker can return, by picker URI. */
+    private val pickable: Map<String, Member> = emptyMap()
 ) : TripRepository {
 
     val trips = trips.toMutableList()
     val expenses = expenses.toMutableList()
     private var nextId = 100L
 
+    /** Ids of the members [withPhotos] was asked about. */
+    val photoRequests = mutableListOf<Long>()
+
     override suspend fun getTrips() = trips.toList()
 
     override suspend fun getTrip(tripId: Long) = trips.firstOrNull { it.id == tripId }
 
-    override suspend fun addTrip(trip: Trip) = trip.copy(id = nextId++).also { trips += it }
+    override suspend fun addTrip(trip: Trip): Trip {
+        val added = trip.copy(id = nextId++, members = trip.members.map { it.copy(id = nextId++) })
+        trips += added
+        return added
+    }
 
     override suspend fun renameTrip(tripId: Long, name: String) {
         trips.replaceAll { if (it.id == tripId) it.copy(name = name) else it }
@@ -36,6 +43,10 @@ class FakeTripRepository(
     override suspend fun addExpense(expense: TripExpense) =
         expense.copy(id = nextId++).also { expenses += it }
 
-    override suspend fun getMembers(memberIds: List<String>) =
-        memberIds.map { Member(it, contacts[it]) }
+    override suspend fun memberFromContact(contactUri: String) = pickable[contactUri]
+
+    override suspend fun withPhotos(members: List<Member>): List<Member> {
+        photoRequests += members.map { it.id }
+        return members
+    }
 }

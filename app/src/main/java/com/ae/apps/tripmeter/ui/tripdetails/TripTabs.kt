@@ -112,9 +112,8 @@ private class BalancesAdapter :
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = getItem(position)
-        holder.name.text =
-            item.member.name ?: holder.itemView.context.getString(R.string.str_unknown_member)
-        holder.photo.setImageBitmap(item.member.photo)
+        holder.name.text = item.member.name
+        holder.photo.setMemberPhoto(item.member)
         holder.amount.text = Money.format(item.balance)
         // Owed money is green, money owed by the member red
         holder.amount.setTextColor(

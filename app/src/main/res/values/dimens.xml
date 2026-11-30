@@ -18,4 +18,6 @@
     <dimen name="dialog_header_height_small">70dp</dimen>
 
     <dimen name="member_photo_margin">2dp</dimen>
+    <dimen name="member_photo_size">40dp</dimen>
+    <dimen name="member_row_padding">8dp</dimen>
 </resources>

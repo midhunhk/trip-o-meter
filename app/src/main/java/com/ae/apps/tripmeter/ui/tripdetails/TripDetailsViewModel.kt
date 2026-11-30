@@ -28,8 +28,7 @@ data class TripDetailsState(
 
 /**
  * One trip with its expenses and balances. Shared by the trip details screen, its two tabs and
- * the add expense dialog. Balances are worked out from the expenses each time, not read from
- * stored shares, so expenses saved by earlier versions are split correctly too.
+ * the add expense dialog. Balances are worked out from each expense's parts and payer.
  */
 class TripDetailsViewModel(
     private val repository: TripRepository,
@@ -46,8 +45,10 @@ class TripDetailsViewModel(
     init {
         viewModelScope.launch {
             val trip = repository.getTrip(tripId) ?: return@launch
-            val members = repository.getMembers(trip.memberIds)
-            _state.value = stateOf(trip, members, repository.getExpenses(tripId))
+            _state.value = stateOf(trip, trip.members, repository.getExpenses(tripId))
+            // Photos of members picked from contacts can be slow to read; show them when ready
+            val members = repository.withPhotos(trip.members)
+            _state.update { latest -> latest?.let { stateOf(it.trip, members, it.expenses) } }
         }
     }
 
@@ -58,8 +59,8 @@ class TripDetailsViewModel(
      */
     fun addExpense(
         amountText: CharSequence?,
-        paidById: String?,
-        memberIds: List<String>,
+        paidById: Long?,
+        memberIds: List<Long>,
         category: String,
         note: String
     ): AddExpenseError? {
@@ -68,13 +69,13 @@ class TripDetailsViewModel(
         val amount = NumberInputs.parseDecimal(amountText)?.let(Money::toMinor)
         if (amount == null || amount <= 0) return AddExpenseError.AMOUNT_INVALID
         if (memberIds.isEmpty()) return AddExpenseError.MEMBERS_MISSING
-        if (paidById.isNullOrEmpty()) return AddExpenseError.PAYER_MISSING
+        if (paidById == null) return AddExpenseError.PAYER_MISSING
 
         val expense = TripExpense(
             tripId = tripId,
             amount = amount,
             paidById = paidById,
-            memberIds = memberIds,
+            parts = SplitCalculator.parts(amount, memberIds),
             category = category.trim(),
             note = note.trim()
         )
@@ -101,11 +102,11 @@ class TripDetailsViewModel(
         expenses: List<TripExpense>
     ): List<MemberBalance> {
         val balances = SplitCalculator.balances(
-            expenses.map { SplitCalculator.split(it.amount, it.memberIds, it.paidById) }
+            expenses.map { SplitCalculator.shares(it.parts, it.amount, it.paidById) }
         )
         val membersById = members.associateBy { it.id }
-        return balances.map { (memberId, balance) ->
-            MemberBalance(membersById[memberId] ?: Member(memberId, null), balance)
+        return balances.mapNotNull { (memberId, balance) ->
+            membersById[memberId]?.let { MemberBalance(it, balance) }
         }
     }
 

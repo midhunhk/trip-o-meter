@@ -3,7 +3,6 @@ package com.ae.apps.tripmeter.ui.tripdetails
 import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -64,15 +63,16 @@ class TripDetailsFragment : Fragment(R.layout.fragment_trip_details) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                var membersAdded = false
+                var shownMembers: List<Member>? = null
                 viewModel.state.collect { state ->
                     if (state == null) return@collect
                     name.text = state.trip.name
                     total.text =
                         getString(R.string.str_total_expenses_amount, Money.format(state.total))
-                    if (!membersAdded) {
+                    // Members change once, when their photos have been read
+                    if (state.members != shownMembers) {
                         showMembers(members, state.members)
-                        membersAdded = true
+                        shownMembers = state.members
                     }
                 }
             }
@@ -93,13 +93,14 @@ class TripDetailsFragment : Fragment(R.layout.fragment_trip_details) {
     private fun showMembers(container: LinearLayout, members: List<Member>) {
         container.removeAllViews()
         val margin = resources.getDimensionPixelSize(R.dimen.member_photo_margin)
+        val size = resources.getDimensionPixelSize(R.dimen.member_photo_size)
         for (member in members) {
             val photo = RoundedImageView(requireContext())
-            photo.setImageBitmap(member.photo)
+            photo.setMemberPhoto(member)
             photo.contentDescription = member.name
             val params = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                size,
+                size
             )
             params.setMargins(margin, margin, margin, margin)
             container.addView(photo, params)

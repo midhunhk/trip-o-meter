@@ -41,6 +41,12 @@
     <string name="str_trip_name">Trip Name</string>
     <string name="str_trip_members">Members :</string>
     <string name="str_trip_add_member">Add Contact</string>
+    <string name="str_member_name_hint">Name</string>
+    <string name="str_member_add">Add</string>
+    <string name="str_member_remove">%1$s  ✕</string>
+    <string name="str_member_remove_description">Remove %1$s</string>
+    <!-- Name of a member whose contact could not be read when moving to version 4 -->
+    <string name="str_member_fallback_name">Member %1$d</string>
     <string name="str_trip_add">Create Trip</string>
     <string name="str_trip_add_title">Add New Trip</string>
     <string name="str_trip_delete_confirm">Delete this trip?</string>
@@ -57,9 +63,6 @@
     <string name="github_source_visible_url" translatable="false">github.com/midhunhk/trip-o-meter</string>
     <string name="github_source_url" translatable="false">https://github.com/midhunhk/trip-o-meter</string>
 
-    <!-- Permission Related -->
-    <string name="str_permission_title">Permission Needed</string>
-    <string name="str_permission_contacts_reason">Contacts access is needed for this feature</string>
 
     <!-- Empty list view texts -->
     <string name="str_empty_list_trips">Start by adding a trip</string>
@@ -72,13 +75,13 @@
 
     <string name="str_total_expenses_amount">Total Expenses : %s</string>
     <string name="str_trip_deleted">Trip deleted</string>
-    <string name="str_unknown_member">Unknown contact</string>
     <plurals name="str_trip_member_count">
         <item quantity="one">%d Member</item>
         <item quantity="other">%d Members</item>
     </plurals>
     <string name="str_error_trip_name">Please enter trip name</string>
-    <string name="str_error_trip_members">Please select members for trip</string>
+    <string name="str_error_trip_members">Please add members to the trip</string>
+    <string name="str_error_member_exists">This member is already added</string>
     <string name="str_error_trip_loading">The trip is still loading</string>
     <string name="str_error_expense_amount_missing">Please enter expense amount</string>
     <string name="str_error_expense_amount_invalid">Please enter a valid expense amount</string>

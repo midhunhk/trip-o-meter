@@ -35,12 +35,12 @@ class AddExpenseDialogFragment : TripMeterDialogFragment(R.layout.fragment_add_e
     private var paidBy: Spinner? = null
 
     // Restored choices, applied when the trip's members are shown
-    private var uncheckedIds: List<String> = emptyList()
-    private var paidById: String? = null
+    private var uncheckedIds: List<Long> = emptyList()
+    private var paidById: Long? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        uncheckedIds = savedInstanceState?.getStringArrayList(STATE_UNCHECKED).orEmpty()
-        paidById = savedInstanceState?.getString(STATE_PAID_BY)
+        uncheckedIds = savedInstanceState?.getLongArray(STATE_UNCHECKED)?.toList().orEmpty()
+        paidById = savedInstanceState?.getLong(STATE_PAID_BY, NO_MEMBER)?.takeIf { it != NO_MEMBER }
 
         val amount = view.findViewById<EditText>(R.id.txtExpenseAmount)
         val note = view.findViewById<EditText>(R.id.txtExpenseNote)
@@ -51,7 +51,7 @@ class AddExpenseDialogFragment : TripMeterDialogFragment(R.layout.fragment_add_e
             val error = viewModel.addExpense(
                 amountText = amount.text,
                 paidById = selectedPayerId(),
-                memberIds = memberBoxes.filter { it.isChecked }.map { it.tag as String },
+                memberIds = memberBoxes.filter { it.isChecked }.map { it.tag as Long },
                 category = category.text.toString(),
                 note = note.text.toString()
             )
@@ -79,7 +79,7 @@ class AddExpenseDialogFragment : TripMeterDialogFragment(R.layout.fragment_add_e
             CheckBox(requireContext()).apply {
                 // Added in code without ids, so the checked state is saved by this fragment
                 isSaveEnabled = false
-                text = member.name ?: getString(R.string.str_unknown_member)
+                text = member.name
                 tag = member.id
                 isChecked = member.id !in uncheckedIds
                 container.addView(this)
@@ -92,11 +92,11 @@ class AddExpenseDialogFragment : TripMeterDialogFragment(R.layout.fragment_add_e
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         if (memberBoxes.isNotEmpty()) {
-            uncheckedIds = memberBoxes.filterNot { it.isChecked }.map { it.tag as String }
+            uncheckedIds = memberBoxes.filterNot { it.isChecked }.map { it.tag as Long }
             paidById = selectedPayerId()
         }
-        outState.putStringArrayList(STATE_UNCHECKED, ArrayList(uncheckedIds))
-        outState.putString(STATE_PAID_BY, paidById)
+        outState.putLongArray(STATE_UNCHECKED, uncheckedIds.toLongArray())
+        outState.putLong(STATE_PAID_BY, paidById ?: NO_MEMBER)
     }
 
     private fun messageFor(error: AddExpenseError) = when (error) {
@@ -123,7 +123,7 @@ class AddExpenseDialogFragment : TripMeterDialogFragment(R.layout.fragment_add_e
                 ).inflate(R.layout.contact_spinner_item, parent, false)
             val member = getItem(position)
             view.findViewById<TextView>(R.id.contactName).text =
-                member?.name ?: getString(R.string.str_unknown_member)
+                member?.name
             return view
         }
     }
@@ -132,5 +132,6 @@ class AddExpenseDialogFragment : TripMeterDialogFragment(R.layout.fragment_add_e
         const val TAG = "add_expense"
         private const val STATE_UNCHECKED = "unchecked_members"
         private const val STATE_PAID_BY = "paid_by"
+        private const val NO_MEMBER = -1L
     }
 }

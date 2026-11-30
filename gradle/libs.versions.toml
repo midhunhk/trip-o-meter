@@ -12,6 +12,7 @@ jvmTarget = "17"
 
 agp = "9.5.3"
 kotlin = "2.4.21"
+ksp = "2.3.14"
 ktlint-gradle = "14.2.0"
 # ktlint itself (the rules engine run by the ktlint Gradle plugin)
 ktlint = "1.8.0"
@@ -27,6 +28,7 @@ androidx-lifecycle = "2.11.1"
 androidx-recyclerview = "1.4.0"
 material = "1.14.0"
 kotlinx-coroutines = "1.11.0"
+room = "2.8.5"
 
 junit = "4.13.2"
 mockito = "5.25.0"
@@ -37,8 +39,6 @@ hamcrest = "3.0"
 
 [libraries]
 aeapps-core = { module = "com.github.midhunhk.lib-aeapps:core", version.ref = "lib-aeapps" }
-aeapps-contacts-api = { module = "com.github.midhunhk.lib-aeapps:contacts-api", version.ref = "lib-aeapps" }
-aeapps-database-helpers = { module = "com.github.midhunhk.lib-aeapps:database-helpers", version.ref = "lib-aeapps" }
 aeapps-utilities = { module = "com.github.midhunhk.lib-aeapps:utilities", version.ref = "lib-aeapps" }
 
 androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "androidx-activity" }
@@ -51,6 +51,9 @@ androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-view
 androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "androidx-recyclerview" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinx-coroutines" }
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 
 junit = { module = "junit:junit", version.ref = "junit" }
@@ -65,3 +68,5 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 # AGP 9 compiles Kotlin itself; declaring the Kotlin plugin (apply false) picks the Kotlin version
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+room = { id = "androidx.room", version.ref = "room" }

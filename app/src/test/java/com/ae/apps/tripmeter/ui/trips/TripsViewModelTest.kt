@@ -6,7 +6,9 @@ import com.ae.apps.tripmeter.models.Member
 import com.ae.apps.tripmeter.models.Trip
 import com.ae.apps.tripmeter.ui.trips.TripsViewModel.AddTripResult
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -15,10 +17,19 @@ class TripsViewModelTest {
     @get:Rule
     val mainDispatcher = MainDispatcherRule()
 
-    private val goa = Trip(id = 1, name = "Goa", memberIds = listOf("1", "2"), startDate = 0)
+    private val goa =
+        Trip(
+            id = 1,
+            name = "Goa",
+            startDate = 0,
+            members = listOf(Member(1, "Asha"), Member(2, "Ben"))
+        )
     private val repository = FakeTripRepository(
         trips = listOf(goa),
-        contacts = mapOf("1" to "Asha", "2" to "Ben", "3" to "Chen")
+        pickable = mapOf(
+            "content://contacts/7" to Member(name = "Chen", contactId = "7"),
+            "content://contacts/8" to Member(name = "Dev", contactId = "8")
+        )
     )
     private val viewModel = TripsViewModel(repository, clock = { 42L })
 
@@ -32,27 +43,64 @@ class TripsViewModelTest {
     }
 
     @Test
-    fun addTrip_withPickedMembers() {
+    fun addTrip_withTypedAndPickedMembers() {
         viewModel.load()
         viewModel.startNewTrip()
-        viewModel.addNewTripMember("1")
-        viewModel.addNewTripMember("3")
-        viewModel.addNewTripMember("1")
+        assertTrue(viewModel.addNewTripMember("  Asha "))
+        viewModel.addNewTripMemberFromContact("content://contacts/7")
+        viewModel.addNewTripMemberFromContact("content://contacts/7")
 
         assertEquals(
-            listOf(Member("1", "Asha"), Member("3", "Chen")),
+            listOf(Member(name = "Asha"), Member(name = "Chen", contactId = "7")),
             viewModel.newTripMembers.value
         )
         assertEquals(AddTripResult.ADDED, viewModel.addTrip("  Ooty "))
 
-        val added = Trip(id = 100, name = "Ooty", memberIds = listOf("1", "3"), startDate = 42)
+        val added = repository.trips.last()
+        assertEquals("Ooty", added.name)
+        assertEquals(42L, added.startDate)
+        assertEquals(listOf("Asha", "Chen"), added.members.map { it.name })
         assertEquals(listOf(goa, added), viewModel.trips.value)
-        assertEquals(listOf(goa, added), repository.trips)
     }
 
     @Test
-    fun addNewTripMember_unknownContact_isIgnored() {
-        viewModel.addNewTripMember("99")
+    fun addNewTripMember_blankOrRepeatedName_isRejected() {
+        assertFalse(viewModel.addNewTripMember(" "))
+        assertTrue(viewModel.addNewTripMember("Asha"))
+        assertFalse(viewModel.addNewTripMember("asha"))
+
+        assertEquals(listOf(Member(name = "Asha")), viewModel.newTripMembers.value)
+    }
+
+    @Test
+    fun addNewTripMember_typedNameOfAPickedContact_isRejected() {
+        viewModel.addNewTripMemberFromContact("content://contacts/8")
+
+        assertFalse(viewModel.addNewTripMember("Dev"))
+    }
+
+    @Test
+    fun addNewTripMemberFromContact_unreadableContact_isIgnored() {
+        viewModel.addNewTripMemberFromContact("content://contacts/99")
+
+        assertEquals(emptyList<Member>(), viewModel.newTripMembers.value)
+    }
+
+    @Test
+    fun removeNewTripMember() {
+        viewModel.addNewTripMember("Asha")
+        viewModel.addNewTripMember("Ben")
+
+        viewModel.removeNewTripMember(Member(name = "Asha"))
+
+        assertEquals(listOf(Member(name = "Ben")), viewModel.newTripMembers.value)
+    }
+
+    @Test
+    fun startNewTrip_clearsMembers() {
+        viewModel.addNewTripMember("Asha")
+
+        viewModel.startNewTrip()
 
         assertEquals(emptyList<Member>(), viewModel.newTripMembers.value)
     }
@@ -62,15 +110,6 @@ class TripsViewModelTest {
         assertEquals(AddTripResult.NAME_MISSING, viewModel.addTrip(" "))
         assertEquals(AddTripResult.MEMBERS_MISSING, viewModel.addTrip("Ooty"))
         assertEquals(listOf(goa), repository.trips)
-    }
-
-    @Test
-    fun startNewTrip_clearsPickedMembers() {
-        viewModel.addNewTripMember("1")
-
-        viewModel.startNewTrip()
-
-        assertEquals(emptyList<Member>(), viewModel.newTripMembers.value)
     }
 
     @Test

@@ -26,10 +26,10 @@ class TripsViewModel(
 
     private val _newTripMembers = MutableStateFlow<List<Member>>(emptyList())
 
-    /** Members picked so far in the add trip dialog. */
+    /** Members added so far in the add trip dialog. */
     val newTripMembers: StateFlow<List<Member>> = _newTripMembers.asStateFlow()
 
-    /** Loads the trips. Call once the contacts permission is granted. */
+    /** Loads the trips. */
     fun load() {
         viewModelScope.launch { _trips.value = repository.getTrips() }
     }
@@ -38,17 +38,42 @@ class TripsViewModel(
         _newTripMembers.value = emptyList()
     }
 
-    /** Adds the contact with [contactId], picked in the add trip dialog. */
-    fun addNewTripMember(contactId: String) {
-        if (_newTripMembers.value.any { it.id == contactId }) return
+    /**
+     * Adds a member called [name] in the add trip dialog.
+     *
+     * @return false if [name] is blank or already a member
+     */
+    fun addNewTripMember(name: String): Boolean {
+        val member = Member(name = name.trim())
+        if (member.name.isEmpty() || hasNewTripMember(member)) return false
+        _newTripMembers.update { it + member }
+        return true
+    }
+
+    /** Adds the contact at [contactUri], returned by the system contact picker. */
+    fun addNewTripMemberFromContact(contactUri: String) {
         viewModelScope.launch {
-            val member = repository.getMembers(listOf(contactId)).firstOrNull()
-            if (member?.name != null) {
-                _newTripMembers.update { members ->
-                    if (members.any { it.id == contactId }) members else members + member
-                }
+            val member = repository.memberFromContact(contactUri) ?: return@launch
+            _newTripMembers.update { members ->
+                if (members.any { hasSameIdentity(it, member) }) members else members + member
             }
         }
+    }
+
+    fun removeNewTripMember(member: Member) {
+        _newTripMembers.update { it - member }
+    }
+
+    private fun hasNewTripMember(member: Member) = _newTripMembers.value.any {
+        hasSameIdentity(it, member)
+    }
+
+    private fun hasSameIdentity(a: Member, b: Member) = if (a.contactId != null &&
+        b.contactId != null
+    ) {
+        a.contactId == b.contactId
+    } else {
+        a.name.equals(b.name, ignoreCase = true)
     }
 
     /** Adds a trip with [name] and the members picked so far. */
@@ -57,7 +82,7 @@ class TripsViewModel(
         val members = _newTripMembers.value
         if (members.isEmpty()) return AddTripResult.MEMBERS_MISSING
 
-        val trip = Trip(name = name.trim(), memberIds = members.map { it.id }, startDate = clock())
+        val trip = Trip(name = name.trim(), startDate = clock(), members = members)
         viewModelScope.launch {
             val added = repository.addTrip(trip)
             _trips.update { it.orEmpty() + added }

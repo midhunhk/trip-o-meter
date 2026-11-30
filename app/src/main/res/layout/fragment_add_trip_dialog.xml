@@ -77,6 +77,30 @@
                 android:text="@string/str_trip_add_member"/>
         </RelativeLayout>
 
+        <!-- Add a member by name -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/txtMemberName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:autofillHints="name"
+                android:hint="@string/str_member_name_hint"
+                android:imeOptions="actionDone"
+                android:inputType="textPersonName|textCapWords"/>
+
+            <Button
+                android:id="@+id/btnMemberNameAdd"
+                style="?attr/buttonBarButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/str_member_add"/>
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/selectedContactsContainer"
             android:layout_width="match_parent"

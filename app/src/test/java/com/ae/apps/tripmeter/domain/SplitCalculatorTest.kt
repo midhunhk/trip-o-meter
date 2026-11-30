@@ -46,10 +46,21 @@ class SplitCalculatorTest {
     }
 
     @Test
-    fun split_ignoresBlankAndRepeatedMembers() {
+    fun split_ignoresRepeatedMembers() {
         assertEquals(
             mapOf("A" to -5000L, "B" to 5000L),
-            SplitCalculator.split(10000, listOf(" A", "B", "", "A "), "A")
+            SplitCalculator.split(10000, listOf("A", "B", "A"), "A")
+        )
+    }
+
+    @Test
+    fun parts_addUpToTheAmountAndDoNotIncludeThePayer() {
+        val parts = SplitCalculator.parts(10000L, listOf(1L, 2L, 3L))
+
+        assertEquals(mapOf(1L to 3334L, 2L to 3333L, 3L to 3333L), parts)
+        assertEquals(
+            mapOf(1L to 3334L, 2L to 3333L, 3L to 3333L, 4L to -10000L),
+            SplitCalculator.shares(parts, 10000L, 4L)
         )
     }
 

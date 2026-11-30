@@ -40,8 +40,8 @@ class TripsAdapter(
                 SimpleDateFormat(DATE_FORMAT, Locale.getDefault()).format(Date(trip.startDate))
             memberCount.text = itemView.resources.getQuantityString(
                 R.plurals.str_trip_member_count,
-                trip.memberIds.size,
-                trip.memberIds.size
+                trip.members.size,
+                trip.members.size
             )
             itemView.setOnClickListener { onOpen(trip) }
             menu.setOnClickListener { showMenu(trip) }

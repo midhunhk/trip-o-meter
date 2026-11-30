@@ -18,21 +18,20 @@ class TripDetailsViewModelTest {
     @get:Rule
     val mainDispatcher = MainDispatcherRule()
 
-    private val trip = Trip(id = 1, name = "Goa", memberIds = listOf("A", "B", "C"), startDate = 0)
+    private val asha = Member(1, "Asha")
+    private val ben = Member(2, "Ben")
+    private val chen = Member(3, "Chen")
+    private val trip = Trip(id = 1, name = "Goa", startDate = 0, members = listOf(asha, ben, chen))
 
-    // Saved by version 3 with A paying for B and C only: version 3 did not credit A (bug B2)
-    private val oldExpense = TripExpense(
+    // Asha paid 300 for Ben and Chen
+    private val hotel = TripExpense(
         id = 10,
         tripId = 1,
         amount = 300_00,
-        paidById = "A",
-        memberIds = listOf("B", "C")
+        paidById = 1,
+        parts = mapOf(2L to 150_00L, 3L to 150_00L)
     )
-    private val repository = FakeTripRepository(
-        trips = listOf(trip),
-        expenses = listOf(oldExpense),
-        contacts = mapOf("A" to "Asha", "B" to "Ben")
-    )
+    private val repository = FakeTripRepository(trips = listOf(trip), expenses = listOf(hotel))
 
     private fun viewModel(tripId: Long = 1) = TripDetailsViewModel(
         repository,
@@ -44,19 +43,24 @@ class TripDetailsViewModelTest {
         val state = viewModel().state.value!!
 
         assertEquals(trip, state.trip)
-        assertEquals(
-            listOf(Member("A", "Asha"), Member("B", "Ben"), Member("C", null)),
-            state.members
-        )
+        assertEquals(trip.members, state.members)
+        assertEquals(listOf(hotel), state.expenses)
         assertEquals(300_00L, state.total)
         assertEquals(
             listOf(
-                MemberBalance(Member("B", "Ben"), 150_00),
-                MemberBalance(Member("C", null), 150_00),
-                MemberBalance(Member("A", "Asha"), -300_00)
+                MemberBalance(ben, 150_00),
+                MemberBalance(chen, 150_00),
+                MemberBalance(asha, -300_00)
             ),
             state.balances
         )
+    }
+
+    @Test
+    fun state_readsMemberPhotos() {
+        viewModel()
+
+        assertEquals(listOf(1L, 2L, 3L), repository.photoRequests)
     }
 
     @Test
@@ -65,56 +69,52 @@ class TripDetailsViewModelTest {
     }
 
     @Test
-    fun addExpense_updatesTotalAndBalances() {
+    fun addExpense_splitsAndUpdatesBalances() {
         val viewModel = viewModel()
 
         val error = viewModel.addExpense(
             "100",
-            paidById = "B",
-            memberIds = listOf("A", "B", "C"),
+            paidById = 2,
+            memberIds = listOf(1, 2, 3),
             " Food ",
             " Lunch "
         )
 
         assertNull(error)
+        assertEquals(
+            TripExpense(
+                100,
+                1,
+                100_00,
+                2,
+                mapOf(1L to 33_34L, 2L to 33_33L, 3L to 33_33L),
+                "Food",
+                "Lunch"
+            ),
+            repository.expenses.last()
+        )
         val state = viewModel.state.value!!
         assertEquals(400_00L, state.total)
         assertEquals(
-            // B pays 100 for all three: parts 33.34 (A), 33.33 (B), 33.33 (C)
-            mapOf("B" to 150_00 + 33_33 - 100_00L, "C" to 150_00 + 33_33L, "A" to -300_00 + 33_34L),
+            // Ben pays 100 for all three: parts 33.34 (Asha), 33.33 (Ben), 33.33 (Chen)
+            mapOf(2L to 150_00 + 33_33 - 100_00L, 3L to 150_00 + 33_33L, 1L to -300_00 + 33_34L),
             state.balances.associate { it.member.id to it.balance }
         )
         assertEquals(0L, state.balances.sumOf { it.balance })
-        assertEquals(
-            TripExpense(100, 1, 100_00, "B", listOf("A", "B", "C"), "Food", "Lunch"),
-            repository.expenses.last()
-        )
     }
 
     @Test
     fun addExpense_validation() {
         val viewModel = viewModel()
-        val members = listOf("A")
+        val members = listOf(1L)
 
-        assertEquals(
-            AddExpenseError.AMOUNT_MISSING,
-            viewModel.addExpense(" ", "A", members, "", "")
-        )
-        assertEquals(
-            AddExpenseError.AMOUNT_INVALID,
-            viewModel.addExpense(".", "A", members, "", "")
-        )
-        assertEquals(
-            AddExpenseError.AMOUNT_INVALID,
-            viewModel.addExpense("0", "A", members, "", "")
-        )
-        assertEquals(
-            AddExpenseError.AMOUNT_INVALID,
-            viewModel.addExpense("-5", "A", members, "", "")
-        )
+        assertEquals(AddExpenseError.AMOUNT_MISSING, viewModel.addExpense(" ", 1, members, "", ""))
+        assertEquals(AddExpenseError.AMOUNT_INVALID, viewModel.addExpense(".", 1, members, "", ""))
+        assertEquals(AddExpenseError.AMOUNT_INVALID, viewModel.addExpense("0", 1, members, "", ""))
+        assertEquals(AddExpenseError.AMOUNT_INVALID, viewModel.addExpense("-5", 1, members, "", ""))
         assertEquals(
             AddExpenseError.MEMBERS_MISSING,
-            viewModel.addExpense("5", "A", emptyList(), "", "")
+            viewModel.addExpense("5", 1, emptyList(), "", "")
         )
         assertEquals(
             AddExpenseError.PAYER_MISSING,
@@ -127,9 +127,6 @@ class TripDetailsViewModelTest {
     fun addExpense_beforeLoad_isRejected() {
         val viewModel = viewModel(tripId = 99)
 
-        assertEquals(
-            AddExpenseError.NOT_LOADED,
-            viewModel.addExpense("5", "A", listOf("A"), "", "")
-        )
+        assertEquals(AddExpenseError.NOT_LOADED, viewModel.addExpense("5", 1, listOf(1L), "", ""))
     }
 }

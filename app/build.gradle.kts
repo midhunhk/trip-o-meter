@@ -3,6 +3,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 android {
@@ -62,6 +64,11 @@ kotlin {
     }
 }
 
+// Room writes each database version's schema here; commit them (the migration test reads them)
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
 ktlint {
     // ktlint itself; asProvider() because the catalog also has ktlint-gradle
     version.set(libs.versions.ktlint.asProvider().get())
@@ -69,8 +76,6 @@ ktlint {
 
 dependencies {
     implementation(libs.aeapps.core)
-    implementation(libs.aeapps.contacts.api)
-    implementation(libs.aeapps.database.helpers)
     implementation(libs.aeapps.utilities)
 
     implementation(libs.androidx.appcompat)
@@ -83,6 +88,9 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.material)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
