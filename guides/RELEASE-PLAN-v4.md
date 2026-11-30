@@ -1,6 +1,6 @@
 # Trip O Meter 4.0 — Analysis and Modernization Plan
 
-Status: **Phases 0–3 done on `feather-mountain`** · Written 2026-11-26 · Baseline: `master` at `e5f7b3d` (3.1.3)
+Status: **Phases 0–4 done on `feather-mountain`** · Written 2026-11-26 · Baseline: `master` at `e5f7b3d` (3.1.3)
 
 This page records what the 9-year-old codebase looks like today, what is wrong with it, and what
 should change for 4.0 (codename **Feather Mountain**). 4.0 is allowed to break everything that is
@@ -315,11 +315,40 @@ Notes from Phase 3:
 - Checked on an API 33 emulator with the R8 release build, upgrading over 3.x data, including
   rotation and real process death (`am kill`) with the add expense dialog open.
 
-### Phase 4 — Room and lib-aeapps 6.0 (A)
-- [ ] Room schema v2 (section 4) with exported schema JSON
-- [ ] `Migration(1, 2)` + instrumented migration test from a v1 fixture
-- [ ] Members table; contacts optional (D4, B8); remove `READ_CONTACTS` if the picker suffices (P3)
-- [ ] Move to lib-aeapps 6.0 (`ExpenseContactApiGatewayImpl` already went in Phase 3)
+### Phase 4 — Room, and members without contacts (A) — done
+- [x] Room 2.8.5 (KSP 2.3.14) schema v2 with exported schema JSON (`app/schemas/`)
+- [x] `Migration1To2` + migration tests from a v1 fixture (Robolectric; Room validates the
+      migrated schema on open)
+- [x] Members table; members typed in or picked from contacts (D4, B8); the app no longer asks
+      for `READ_CONTACTS` (P3) — see the open question below
+
+lib-aeapps 6.0 is not released yet (2026-11-30: no `v6` tag; `nannyberry` is at
+`6.0.0-alpha.01`), so this phase stays on 5.1.0. Room removes the app's use of `DataBaseHelper`
+and `database-helpers`, the only part of 5.x that 6.0 removes outright.
+
+Notes from Phase 4:
+- Schema v2 differs from section 4 in two ways: no `currency` column yet (it comes with the
+  currency setting, F4, as a migration to version 3) and no `created_at` on expenses (expenses
+  are ordered by id).
+- `expense_split` stores each member's part of an expense; the payer's credit comes from
+  `expense.paid_by`. `SplitCalculator` gained `parts()` and `shares()` for this.
+- lib-aeapps `contacts-api` is no longer used either: it read every contact to look one up.
+  Names (for the migration) and photos are read by id with `ContentResolver`; picked contacts
+  through the picker's own grant. The app now uses only `core` and `utilities` from lib-aeapps.
+- On an API 33 emulator: a 3.x database with a payer-not-a-member expense and an uneven split
+  was upgraded by the R8 release build with balances matching to the cent; with the permission
+  revoked, everything still works. Found and fixed there: default member avatars drew at full
+  size in the trip header.
+- 54 unit tests.
+- **Open question (P3):** `READ_CONTACTS` is still declared in the manifest, only so that users
+  who granted it before keep seeing contact photos; the app never asks for it. Removing it
+  drops those photos but lets the Play listing say the app does not read contacts.
+
+### Phase 4b — lib-aeapps 6.0 (after 6.0 is released)
+- [ ] Move to the 6.0 artifacts. Expected changes are limited to the views from `core`
+      (`EmptyRecyclerView`, `RoundedImageView`) and `utilities` (`DialogUtils`).
+- [ ] Optional, before 6.0 ships: build against a local 6.0 alpha (`mavenLocal`, not committed)
+      and report what breaks to the lib-aeapps 6.0 plan.
 
 ### Phase 5 — UI (A/B)
 - [ ] Material 3 theme, dynamic color, dark theme

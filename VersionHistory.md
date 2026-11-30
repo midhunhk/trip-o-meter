@@ -12,6 +12,9 @@
 * [IMPROVED] Amounts are exact to the cent; uneven splits add up to the total
 * [IMPROVED] Rewritten in Kotlin
 * [REMOVED] The unused Settings screen
+* [ADDED] Trip members can be typed in; they no longer have to be phone contacts
+* [IMPROVED] The app no longer needs access to your contacts; picking a contact shares only that contact
+* [IMPROVED] New database; existing trips and expenses are moved over on first launch
 
 ## Version 3.1 (El Dorado)
 **Trip O Meter 3.1.3 [Jul 2025]**
